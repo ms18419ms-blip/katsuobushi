@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>解説① 左右で分かれる案 プロトタイプ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&family=Noto+Sans+JP:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4EFE6;--ink:#1F1B16;--ka:#8A3A1C;--sub:#8B8176;--ln:#CFC5B5}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Zen Old Mincho",serif;overflow-x:hidden}
+  .intro,.end{height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 24px}
+  .intro h1{font-size:clamp(26px,3.6vw,40px);letter-spacing:.08em}
+  .intro p,.end p{font-family:"Noto Sans JP",sans-serif;font-size:14px;color:var(--sub);line-height:2}
+  .stage{position:relative;height:100vh;overflow:hidden}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%}
+  .side{font-family:"Zen Old Mincho",serif;font-size:30px;fill:var(--ink);letter-spacing:.25em}
+  .small{font-family:"Noto Sans JP",sans-serif;font-size:15px;fill:var(--sub);letter-spacing:.12em}
+  .cap{font-family:"Zen Old Mincho",serif;font-size:28px;fill:var(--ink);letter-spacing:.14em}
+  .ka{fill:var(--ka)}
+  .chapter{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+  .chapter .num{font-family:"Noto Sans JP",sans-serif;font-size:13px;letter-spacing:.4em;color:var(--ka)}
+  .chapter h2{font-size:clamp(34px,5vw,64px);font-weight:400;letter-spacing:.2em}
+  .big{font-family:"Zen Old Mincho",serif;font-size:40px;fill:var(--ink);letter-spacing:.2em}
+  .mid{font-family:"Noto Sans JP",sans-serif;font-size:18px;fill:var(--ink);letter-spacing:.12em}
+  .note{position:absolute;right:16px;bottom:12px;font-family:"Noto Sans JP",sans-serif;font-size:11px;color:var(--sub)}
+</style>
+</head>
+<body>
+<section class="intro">
+  <h1>解説①・②（区切りあり）</h1>
+  <p>解説①は左右で比べる。区切りの画面をはさんで、解説②は1つずつ大きく見せます。<br>ゆっくりスクロールしてください。</p>
+</section>
+
+<section class="chapter"><p class="num">解説 1</p><h2>作るまでの、手間</h2></section>
+
+<section class="stage" id="stage">
+  <svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="note">比較用プロトタイプ。期間の数字は出典確認前の仮</div>
+</section>
+
+<section class="chapter"><p class="num">解説 2</p><h2>食べる前の、ひと手間</h2></section>
+
+<section class="stage" id="stage2">
+  <svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet"></svg>
+</section>
+
+<section class="end"><p>ここまで。</p></section>
+
+<script src="../js/vendor/gsap.min.js"></script>
+<script src="../js/vendor/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const NS="http://www.w3.org/2000/svg";
+const BODY="M18,112 C30,82 90,52 200,42 C320,32 470,44 560,74 C590,84 604,96 600,108 C596,122 570,134 520,142 C420,156 260,162 140,156 C70,152 26,138 18,124Z";
+const HL="M40,104 C60,80 120,60 210,54 C330,46 470,56 555,82 C470,72 330,70 220,76 C130,82 70,94 40,104Z";
+const BOTTOM="M24,124 C70,146 240,160 420,152 C500,148 560,138 596,114 C590,124 570,134 520,142 C420,156 260,162 140,156 C70,152 30,140 24,124Z";
+const GR=["M60,118 C180,102 380,96 570,102","M80,136 C220,130 400,128 545,126","M120,86 C260,70 420,70 530,82"];
+const FLAKES=[
+ ["M0,18 C18,10 44,6 72,14 C70,22 71,28 68,34 C46,32 22,36 2,36 C4,30 1,24 0,18Z","M0,18 C18,10 44,6 72,14 L71,18 C44,11 18,15 1,22Z"],
+ ["M2,12 C26,8 50,10 70,18 C68,26 66,32 64,38 C42,32 22,30 4,32 C6,26 3,18 2,12Z","M2,12 C26,8 50,10 70,18 L69,22 C50,15 26,13 3,17Z"],
+ ["M4,22 C20,12 40,10 68,12 C70,20 70,28 66,34 C46,36 26,40 6,40 C6,34 2,28 4,22Z","M4,22 C20,12 40,10 68,12 L68,16 C40,14 20,17 4,26Z"]];
+const FCOL=["#D99F78","#C98A63","#E3B28C"];
+const ST=[
+  {n:"生",b:"#C8473C",h:"#D8675C"},{n:"煮る",b:"#B5735A",h:"#C88A70"},{n:"燻す",b:"#3D2416",h:"#6B4026"},
+  {n:"カビ付け　一番",b:"#55463A",h:"#6B5B4C"},{n:"カビ付け　二番",b:"#665A4C",h:"#776A5B"},
+  {n:"カビ付け　三番",b:"#73695B",h:"#837A6B"},{n:"カビ付け　四番",b:"#7E776A",h:"#8E8779"}];
+function rng(s){return()=>((s=(Math.imul(s,1103515245)+12345)>>>0)/4294967296);}
+const r=rng(2026), MOLD=[];
+while(MOLD.length<72){const x=45+r()*530,t=(x-18)/586,top=100-50*Math.pow(Math.sin(Math.PI*t),.6),bot=100+48*Math.pow(Math.sin(Math.PI*t),.6);
+  MOLD.push([x,top+8+r()*(bot-top-14),2.5+r()*4,r()<.5?"#ECEBE3":"#D8D6C9"]);}
+function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;}
+function txt(p,x,y,s,cls,anchor="middle"){const t=el("text",{x,y,"text-anchor":anchor,class:cls},p);t.textContent=s;return t;}
+function block(p,cx,cy,sc,withMold){
+  const outer=el("g",{},p);
+  const g=el("g",{transform:`translate(${cx},${cy}) scale(${sc}) translate(-310,-100)`},outer);
+  const body=el("path",{d:BODY,fill:ST[0].b},g); el("path",{d:BOTTOM,fill:"#000",opacity:.18},g);
+  const hl=el("path",{d:HL,fill:ST[0].h},g);
+  const gr=el("g",{fill:"none",stroke:"#000","stroke-opacity":.18,"stroke-width":2/sc,"stroke-linecap":"round"},g);GR.forEach(d=>el("path",{d},gr));
+  const molds=[];if(withMold)for(let i=0;i<4;i++){const mg=el("g",{opacity:0},g);MOLD.slice(i*18,i*18+18).forEach(([x,y,rr,c])=>el("circle",{cx:x,cy:y,r:rr,fill:c},mg));molds.push(mg);}
+  return {outer,body,hl,molds};
+}
+function flake(p,x,y,rot,sc,i){
+  const g=el("g",{transform:`translate(${x},${y}) rotate(${rot}) scale(${sc}) translate(-36,-22)`},p);
+  el("path",{d:FLAKES[i%3][0],fill:FCOL[(i>>1)%3]},g); el("path",{d:FLAKES[i%3][1],fill:"#F3D6BC"},g); return g;
+}
+
+const svg=document.querySelector("#stage svg");
+const LX=360, RX=920, Y=330, SC=.62;
+// 上の工程名（左右それぞれ）
+const nameL=txt(svg,LX,150,"生","side"), nameR=txt(svg,RX,150,"生","side");
+const subL=txt(svg,LX,185,"","small"), subR=txt(svg,RX,185,"","small");
+// 塊
+const L=block(svg,LX,Y,SC,false), R=block(svg,RX,Y,SC,true);
+// 左：パックの袋
+const bag=el("g",{opacity:0},svg);
+el("rect",{x:LX-110,y:Y-75,width:220,height:150,fill:"#FBF8F2",stroke:"#1F1B16","stroke-width":1.5},bag);
+el("path",{d:`M${LX-110},${Y-75} l11,-10 l11,10 l11,-10 l11,10 l11,-10 l11,10 l11,-10 l11,10 l11,-10 l11,10 l11,-10 l11,10 l11,-10 l11,10 l11,-10 l11,10 l11,-10 l11,10 l11,-10 l11,10`,fill:"none",stroke:"#1F1B16","stroke-width":1.5},bag);
+el("rect",{x:LX-70,y:Y-40,width:140,height:80,fill:"none",stroke:"#CFC5B5","stroke-width":1},bag);
+txt(bag,LX,Y+62,"かつおぶし","small");
+// 左：削り節（刃のあとから出て、下の袋へ落ちる）
+const flakeLayer=el("g",{},svg); const flakes=[];
+for(let i=0;i<16;i++){const f=flake(flakeLayer,0,0,r()*360,.45+r()*.2,i);flakes.push(f);gsap.set(f,{x:LX-170+i*22,y:Y-10+(i%3)*10,opacity:0});}
+const seal=el("rect",{x:LX-110,y:Y-87,width:220,height:14,fill:"#1F1B16",opacity:0},svg);
+// キャプション
+const cap1=txt(svg,640,710,"ここまでは、同じ。","cap");
+const cap2=txt(svg,LX,690,"パックの多くは、この荒節を削ったもの","small");
+const cap3=txt(svg,LX,690,"もう、パックになっている。","small");
+const cap4=el("text",{x:640,y:640,"text-anchor":"middle",class:"cap"},svg);
+cap4.innerHTML='丸ごとは、<tspan class="ka">ここでやっと</tspan>完成。';
+const capAra=el("text",{x:640,y:710,"text-anchor":"middle",class:"cap"},svg);
+capAra.innerHTML='燻して乾かしたものを、<tspan class="ka">荒節</tspan>（あらぶし）という。';
+const capHon=el("text",{x:640,y:695,"text-anchor":"middle",class:"cap"},svg);
+capHon.innerHTML='カビ付けを重ねたものを、<tspan class="ka">本枯節</tspan>（ほんかれぶし）という。';
+const capPk=el("text",{x:640,y:750,"text-anchor":"middle",class:"cap"},svg);
+capPk.innerHTML='パックの多くは、カビ付けをしない<tspan class="ka">荒節</tspan>。';
+// 水が抜けていく：塊からしずくが上へ抜けて消える
+const dropLayer=el("g",{},svg);
+function drops(cx,n,at,spread=170){
+  for(let k=0;k<n;k++){
+    const d=el("path",{d:"M0,-9 C4,-3 6,2 0,7 C-6,2 -4,-3 0,-9Z",fill:"#8FA7B3",opacity:0},dropLayer);
+    const x=cx+(r()-.5)*spread*2, y0=Y-20+(r()-.5)*20;
+    gsap.set(d,{x,y:y0,scale:.8+r()*.6});
+    tl.to(d,{opacity:.85,duration:.15},`${at}+=${k*.06}`)
+      .to(d,{y:y0-90-r()*60,x:`+=${(r()-.5)*40}`,duration:.9,ease:"power1.out"},`${at}+=${k*.06}`)
+      .to(d,{opacity:0,duration:.35},`${at}+=${k*.06+.6}`);
+  }
+}
+gsap.set([cap1,cap2,cap3,cap4,capAra,capHon,capPk],{opacity:0});
+
+const tl=gsap.timeline({defaults:{ease:"none",duration:1},
+  scrollTrigger:{trigger:"#stage",pin:true,start:"top top",end:"+=5600",scrub:.6}});
+const setName=(t,s,str)=>tl.call(()=>{},null,t); // 予備
+// 工程名を進める（スクロールを戻しても合うように onUpdate で決める）
+const marks=[];
+function mark(label){marks.push([tl.duration(),label]);}
+
+// 生 → 煮る → 燻す（左右いっしょ）
+mark({l:0,r:0});
+tl.to({}, {duration:.5});
+for(let i=1;i<=2;i++){
+  mark({l:i,r:i});
+  const sc=[1,.93,.84][i];
+  tl.addLabel("s"+i).to([L.body,R.body],{attr:{fill:ST[i].b}}).to([L.hl,R.hl],{attr:{fill:ST[i].h}},"<")
+    .to(L.outer,{scale:sc,svgOrigin:`${LX} ${Y}`},"<").to(R.outer,{scale:sc,svgOrigin:`${RX} ${Y}`},"<");
+  if(i===2){drops(LX,9,"s2");drops(RX,9,"s2");}
+}
+tl.to(cap1,{opacity:1,duration:.4}).to({},{duration:.5}).to(cap1,{opacity:0,duration:.3})
+  .to(capAra,{opacity:1,duration:.4}).to({},{duration:.8}).to(capAra,{opacity:0,duration:.3});
+// 分かれる：左は削る → パック、右はカビ付け一番
+mark({l:"shave",r:3});
+tl.addLabel("split")
+  .to(cap2,{opacity:1,duration:.3},"split")
+  .to(R.body,{attr:{fill:ST[3].b},duration:2.4},"split")
+  .to(R.hl,{attr:{fill:ST[3].h},duration:2.4},"split")
+  .to(R.molds[0],{opacity:1,duration:2.4},"split")
+  .to(R.outer,{scale:.79,svgOrigin:`${RX} ${Y}`,duration:2.4},"split");
+// 塊がほどけて削り節になる → 散って → 袋の形に集まる
+flakes.forEach((f,i)=>{
+  tl.to(f,{opacity:1,duration:.25},`split+=${.1+i*.03}`)
+    .to(f,{x:`+=${(r()-.5)*120}`,y:`-=${40+r()*70}`,rotation:"+=90",duration:.6,ease:"power1.out"},`split+=${.35+i*.02}`)
+    .to(f,{x:LX-50+(i%6)*20,y:Y-30+Math.floor(i/6)*20+(i%3)*4,rotation:"+=60",duration:.6,ease:"power2.in"},`split+=1.1+${i*.015}`);
+});
+tl.to(L.outer,{opacity:0,duration:.5},"split+=.2")
+  .to(bag,{opacity:1,duration:.4},"split+=1.5")
+  .to(seal,{opacity:1,duration:.3},"split+=2.0")
+  .to(cap2,{opacity:0,duration:.3},"split+=2.1")
+  .to(cap3,{opacity:1,duration:.3},"split+=2.4");
+mark({l:"pack",r:3});
+// 右だけ、カビ付けを続ける（左はパックのまま待つ）
+drops(RX,6,"split");
+for(let i=4;i<=6;i++){
+  mark({l:"pack",r:i});
+  tl.addLabel("k"+i);
+  drops(RX,[0,0,0,0,5,4,2][i],"k"+i);
+  tl.to(R.body,{attr:{fill:ST[i].b},duration:1.2}).to(R.hl,{attr:{fill:ST[i].h},duration:1.2},"<").to(R.molds[i-3],{opacity:1,duration:1.2},"<")
+    .to(R.outer,{scale:[0,0,0,0,.75,.72,.69][i],svgOrigin:`${RX} ${Y}`,duration:1.2},"<");
+}
+mark({l:"pack",r:"done"});
+tl.to(cap3,{opacity:0,duration:.3}).to(cap4,{opacity:1,duration:.5}).to(capHon,{opacity:1,duration:.5},"+=.3").to(capPk,{opacity:1,duration:.5},"+=.3").to({},{duration:1.2});
+const cap4y=0;
+
+// ===================== 解説②：1つずつ大きく =====================
+(function(){
+  const svg2=document.querySelector("#stage2 svg");
+  const C=640;
+  // --- パック（大きく） ---
+  const P=el("g",{},svg2);
+  el("rect",{x:C-230,y:150,width:460,height:330,fill:"#FBF8F2",stroke:"#1F1B16","stroke-width":2},P);
+  el("rect",{x:C-230,y:130,width:460,height:22,fill:"#1F1B16"},P);
+  el("rect",{x:C-160,y:205,width:320,height:190,fill:"none",stroke:"#CFC5B5","stroke-width":1.5},P);
+  for(let i=0;i<21;i++) flake(P,C-120+(i%7)*40+r()*8,240+Math.floor(i/7)*55+r()*8,r()*360,.6+r()*.15,i);
+  txt(P,C,450,"かつおぶし","mid");
+  const pT1=el("text",{x:C,y:600,"text-anchor":"middle",class:"big"},svg2); pT1.innerHTML='パックの多くは、<tspan class="ka">荒節</tspan>を削ったもの。';
+  const pT2=txt(svg2,C,650,"削ってすぐ袋へ。ガスを入れて香りを守り、開けたらすぐ使える。","mid");
+  // --- 丸ごと（大きく） ---
+  const W=el("g",{},svg2);
+  const kz=el("g",{},W);
+  el("rect",{x:C-420,y:372,width:840,height:44,fill:"#C9A980",stroke:"#1F1B16","stroke-width":2},kz);
+  el("line",{x1:C-20,y1:380,x2:C+110,y2:380,stroke:"#1F1B16","stroke-width":3},kz);
+  el("rect",{x:C-420,y:416,width:840,height:200,fill:"#B89A74",stroke:"#1F1B16","stroke-width":2},kz);
+  el("line",{x1:C-420,y1:520,x2:C+420,y2:520,stroke:"#1F1B16","stroke-width":1.5},kz);
+  el("circle",{cx:C,cy:570,r:9,fill:"#1F1B16"},kz);
+  const B=block(W,C,300,1.35,true);
+  B.molds.forEach(m=>m.setAttribute("opacity",1));
+  B.body.setAttribute("fill",ST[6].b); B.hl.setAttribute("fill",ST[6].h);
+  const fl=el("g",{},svg2), fs=[];
+  for(let i=0;i<20;i++){const f=flake(fl,0,0,r()*360,.75+r()*.25,i);fs.push(f);gsap.set(f,{x:C+40,y:378,opacity:0});}
+  const ar=el("g",{},svg2), ps=[];
+  for(let i=0;i<40;i++){const c=el("circle",{r:10+r()*18,fill:"#B8754B",opacity:0},ar);ps.push(c);}
+  const wT=el("text",{x:C,y:772,"text-anchor":"middle",class:"big"},svg2); wT.innerHTML='削ったその場で、<tspan class="ka">香りが立つ</tspan>。';
+  const f1=el("text",{x:C,y:350,"text-anchor":"middle",class:"big"},svg2); f1.textContent="職人が、半年かけた。";
+  const f2=el("text",{x:C,y:440,"text-anchor":"middle",class:"big"},svg2); f2.innerHTML='最後のひと手間は、<tspan class="ka">あなたが</tspan>。';
+  const wT0=el("text",{x:C,y:110,"text-anchor":"middle",class:"big"},svg2); wT0.innerHTML='丸ごとで売られるのは、<tspan class="ka">本枯節</tspan>が中心。';
+  gsap.set([P,pT1,pT2,W,wT,wT0,f1,f2],{opacity:0});
+
+  const t2=gsap.timeline({defaults:{ease:"none",duration:1},
+    scrollTrigger:{trigger:"#stage2",pin:true,start:"top top",end:"+=5200",scrub:.6}});
+  // パック
+  t2.fromTo(P,{opacity:0,y:40},{opacity:1,y:0})
+    .to(pT1,{opacity:1,duration:.5}).to(pT2,{opacity:1,duration:.5})
+    .to({},{duration:1})
+    .to([P,pT1,pT2],{opacity:0,x:-200,duration:.8})
+  // 丸ごと
+    .fromTo(W,{opacity:0,x:200},{opacity:1,x:0,duration:.8})
+    .to(wT0,{opacity:1,duration:.5}).to({},{duration:.8}).to(wT0,{opacity:0,duration:.4});
+  for(let s2=0;s2<4;s2++){
+    const t=`k${s2}`; t2.addLabel(t,"+=.2");
+    t2.to(B.outer,{x:-160,duration:.6,ease:"power1.inOut"},t).to(B.outer,{x:0,duration:.6,ease:"power1.inOut"},`${t}+=.65`);
+    fs.slice(s2*5,s2*5+5).forEach((f,j)=>{
+      t2.to(f,{opacity:1,duration:.1},`${t}+=${.15+j*.08}`)
+        .to(f,{x:C-330+(s2*5+j)*34,y:632+((s2*5+j)%3)*6,rotation:"+=160",duration:.8,ease:"power1.in"},`${t}+=${.2+j*.08}`);
+    });
+    ps.slice(s2*10,s2*10+10).forEach((c,j)=>{
+      const at=`${t}+=${.1+j*.06}`, x0=C+(r()-.5)*700;
+      t2.fromTo(c,{x:x0,y:300},{x:x0+(r()-.5)*160,y:40+r()*120,duration:2.4,ease:"power1.out",immediateRender:false},at)
+        .to(c,{keyframes:[{opacity:.5,duration:.4},{opacity:.5,duration:1.2},{opacity:0,duration:.8}],ease:"none"},at);
+    });
+  }
+  t2.to(wT,{opacity:1,duration:.6},"+=.3").to({},{duration:1.2})
+  // 締め
+    .to([W,fl,wT],{opacity:0,duration:.8})
+    .to(f1,{opacity:1,duration:.6}).to(f2,{opacity:1,duration:.6},"+=.4").to({},{duration:1.4});
+})();
+
+const LNAME={shave:["削る","機械で削って、袋へ"],pack:["パック","荒節を削ったもの・約1か月（仮）"],};
+const RNAME={done:["本枯節","ほんかれぶし・6か月以上（仮）"],};
+tl.eventCallback("onUpdate",()=>{
+  const t=tl.time(); let m=marks[0][1];
+  for(const [mt,lab] of marks) if(t>=mt-0.001) m=lab;
+  if(typeof m.l==="number"){nameL.textContent=ST[m.l].n;subL.textContent="";}
+  else{nameL.textContent=LNAME[m.l][0];subL.textContent=LNAME[m.l][1];}
+  if(typeof m.r==="string"){nameR.textContent=RNAME[m.r][0];subR.textContent=RNAME[m.r][1];}
+  else{nameR.textContent=ST[m.r].n;subR.textContent="";}
+});
+</script>
+</body>
+</html>

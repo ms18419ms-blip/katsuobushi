@@ -1,56 +1,268 @@
 /* =========================================================
-   かつお節のWebページ：アニメーション
-   セクションごとに関数を分ける
+   かつお節のWebページ：アニメーション（GSAP + ScrollTrigger）
+   場面ごとに関数を分けている。形は js/parts.js
    ========================================================= */
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* ---------- 共通：見出しをふわっと出す（動作確認用） ---------- */
-function fadeInTitle(sectionId) {
-  const title = document.querySelector(`#${sectionId} .section__title`);
-  if (!title) return;
+/* 場面を画面に固定し、スクロール量と連動させるタイムライン（GSAP ①） */
+function pinTimeline(selector, length) {
+  return gsap.timeline({
+    defaults: { ease: "none", duration: 1 },
+    scrollTrigger: { trigger: selector, pin: true, start: "top top", end: "+=" + length, scrub: 0.6, anticipatePin: 1 },
+  });
+}
+const cap = (sec, name) => document.querySelector(`${sec} [data-cap="${name}"]`);
 
-  gsap.from(title, {
-    opacity: 0,
-    y: 40,
-    duration: 1,
-    ease: "power2.out",
-    scrollTrigger: {
-      trigger: title,
-      start: "top 80%",
-      toggleActions: "play none none reverse",
-    },
+/* =========================================================
+   A ファーストビュー：ふわふわの削り節が集まって、塊になる
+   ========================================================= */
+function initFv() {
+  const svg = document.querySelector("#fv .art");
+  const CX = 640, CY = 500;
+  const block = makeBlock(svg, CX, CY, .8, 2);
+  gsap.set(block.outer, { opacity: 0, scale: .6, svgOrigin: `${CX} ${CY}` });
+
+  const flakes = [];
+  for (let i = 0; i < 40; i++) {
+    const move = el("g", {}, svg);           // スクロールで動かす
+    const float = el("g", {}, move);         // ふわふわ漂う
+    makeFlake(float, 0, 0, rand() * 360, .7 + rand() * .5, i);
+    const x = 60 + rand() * 1160, y = 330 + rand() * 430;
+    gsap.set(move, { x, y });
+    gsap.to(float, { y: "+=" + (8 + rand() * 14), rotation: (rand() - .5) * 30, duration: 2 + rand() * 2, repeat: -1, yoyo: true, ease: "sine.inOut", delay: rand() * 2 });
+    flakes.push(move);
+  }
+
+  const tl = pinTimeline("#fv", 1800);
+  tl.to("#fv .scroll-hint", { opacity: 0, duration: .2 }, 0);
+  flakes.forEach((f, i) => {
+    tl.to(f, { x: CX - 220 + rand() * 440, y: CY - 30 + rand() * 60, scale: .5, duration: 1.4, ease: "power2.in" }, i * .015)
+      .to(f, { opacity: 0, duration: .3 }, 1.2 + i * .015);
+  });
+  tl.to(block.outer, { opacity: 1, scale: 1, duration: .6 }, 1.25)
+    .to(".fv__cap", { opacity: 1, duration: .4 }, 1.9)
+    .to({}, { duration: .6 });
+}
+
+/* =========================================================
+   B 問い：塊が2本ぶつかって「カンッ」→ 問い
+   ========================================================= */
+function initQuestion() {
+  const svg = document.querySelector("#question .art");
+  const Y = 400;
+  const L = makeBlock(svg, 470, Y, .55, 2);
+  const R = makeBlock(svg, 810, Y, .55, 2);
+  gsap.set(R.outer.firstChild, { attr: { transform: `translate(810,${Y}) scale(-.55,.55) translate(-310,-100)` } }); // 右は左右反転
+  const burst = el("g", { stroke: "#8A3A1C", "stroke-width": 3, "stroke-linecap": "round", opacity: 0 }, svg);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    el("line", { x1: 640 + Math.cos(a) * 60, y1: Y + Math.sin(a) * 60, x2: 640 + Math.cos(a) * 120, y2: Y + Math.sin(a) * 120 }, burst);
+  }
+
+  const tl = pinTimeline("#question", 1800);
+  tl.fromTo(L.outer, { x: -900 }, { x: 0, duration: 1, ease: "power2.in" }, 0)
+    .fromTo(R.outer, { x: 900 }, { x: 0, duration: 1, ease: "power2.in" }, 0)
+    // ぶつかる
+    .fromTo(burst, { opacity: 0, scale: .5, svgOrigin: `640 ${Y}` }, { opacity: 1, scale: 1.2, duration: .25, ease: "power2.out" }, 1)
+    .fromTo(".q__kan", { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .25, ease: "back.out(3)" }, 1)
+    .to(L.outer, { x: -40, duration: .3, ease: "power2.out" }, 1)
+    .to(R.outer, { x: 40, duration: .3, ease: "power2.out" }, 1)
+    .to(burst, { opacity: 0, duration: .3 }, 1.35)
+    // 問い
+    .to("#question .q__text span", { opacity: 1, duration: .4, stagger: .4 }, 1.6)
+    .to({}, { duration: .8 });
+}
+
+/* =========================================================
+   C 解説①：作るまでの手間（左右で比べる）
+   燻すまでは同じ → 左はパックへ、右はカビ付けを重ねる
+   ========================================================= */
+function initExplain1() {
+  const S = "#explain-1";
+  const svg = document.querySelector(`${S} .art`);
+  const LX = 360, RX = 920, Y = 330, SC = .62;
+  // スマホ：左右の絵の部分だけを大きく映す
+  if (window.innerWidth < 700) svg.setAttribute("viewBox", "150 110 980 520");
+
+  const nameL = svgText(svg, LX, 150, "生", "svg-name"), nameR = svgText(svg, RX, 150, "生", "svg-name");
+  const subL = svgText(svg, LX, 185, "", "svg-sub"), subR = svgText(svg, RX, 185, "", "svg-sub");
+  const L = makeBlock(svg, LX, Y, SC, 0, false);
+  const R = makeBlock(svg, RX, Y, SC, 0, true);
+
+  // パックの袋（塊と同じ高さ）
+  const bag = makeBag(svg, LX, Y, 220, 150);
+  el("path", { d: `M${LX - 110},${Y - 75} ` + "l11,-10 l11,10 ".repeat(10), fill: "none", stroke: "#1F1B16", "stroke-width": 1.5 }, bag);
+  const seal = el("rect", { x: LX - 110, y: Y - 87, width: 220, height: 14, fill: "#1F1B16" }, svg);
+  gsap.set([bag, seal], { opacity: 0 });
+  // 削り節（塊がほどけて、袋へ集まる）
+  const flakeLayer = el("g", {}, svg), flakes = [];
+  for (let i = 0; i < 16; i++) {
+    const f = makeFlake(flakeLayer, 0, 0, rand() * 360, .45 + rand() * .2, i);
+    gsap.set(f, { x: LX - 170 + i * 22, y: Y - 10 + (i % 3) * 10, opacity: 0 });
+    flakes.push(f);
+  }
+  // 水のしずく
+  const dropLayer = el("g", {}, svg);
+
+  const tl = pinTimeline(S, 5600);
+  const marks = [];
+  const mark = label => marks.push([tl.duration(), label]);
+  function drops(cx, n, at) {
+    for (let k = 0; k < n; k++) {
+      const d = el("path", { d: SHAPE.drop, fill: "#8FA7B3", opacity: 0 }, dropLayer);
+      const x = cx + (rand() - .5) * 340, y0 = Y - 20 + (rand() - .5) * 20;
+      gsap.set(d, { x, y: y0, scale: .8 + rand() * .6 });
+      tl.to(d, { opacity: .85, duration: .15 }, `${at}+=${k * .06}`)
+        .to(d, { y: y0 - 90 - rand() * 60, x: `+=${(rand() - .5) * 40}`, duration: .9, ease: "power1.out" }, `${at}+=${k * .06}`)
+        .to(d, { opacity: 0, duration: .35 }, `${at}+=${k * .06 + .6}`);
+    }
+  }
+
+  // 生 → 煮る → 燻す：左右いっしょに変わり、縮む
+  mark({ l: 0, r: 0 });
+  tl.to({}, { duration: .5 });
+  for (let i = 1; i <= 2; i++) {
+    mark({ l: i, r: i });
+    const sc = [1, .93, .84][i];
+    tl.addLabel("s" + i)
+      .to([L.body, R.body], { attr: { fill: STAGES[i].body } })
+      .to([L.hl, R.hl], { attr: { fill: STAGES[i].hl } }, "<")
+      .to(L.outer, { scale: sc, svgOrigin: `${LX} ${Y}` }, "<")
+      .to(R.outer, { scale: sc, svgOrigin: `${RX} ${Y}` }, "<");
+    if (i === 2) { drops(LX, 9, "s2"); drops(RX, 9, "s2"); }
+  }
+  tl.to(cap(S, "same"), { opacity: 1, duration: .4 }).to({}, { duration: .5 }).to(cap(S, "same"), { opacity: 0, duration: .3 })
+    .to(cap(S, "ara"), { opacity: 1, duration: .4 }).to({}, { duration: .8 }).to(cap(S, "ara"), { opacity: 0, duration: .3 });
+
+  // 分かれる：左は削られてパックへ、右はカビ付け一番
+  mark({ l: "shave", r: 3 });
+  tl.addLabel("split")
+    .to(cap(S, "shave"), { opacity: 1, duration: .3 }, "split")
+    .to(R.body, { attr: { fill: STAGES[3].body }, duration: 2.4 }, "split")
+    .to(R.hl, { attr: { fill: STAGES[3].hl }, duration: 2.4 }, "split")
+    .to(R.molds[0], { opacity: 1, duration: 2.4 }, "split")
+    .to(R.outer, { scale: .79, svgOrigin: `${RX} ${Y}`, duration: 2.4 }, "split");
+  flakes.forEach((f, i) => {
+    tl.to(f, { opacity: 1, duration: .25 }, `split+=${.1 + i * .03}`)
+      .to(f, { x: `+=${(rand() - .5) * 120}`, y: `-=${40 + rand() * 70}`, rotation: "+=90", duration: .6, ease: "power1.out" }, `split+=${.35 + i * .02}`)
+      .to(f, { x: LX - 50 + (i % 6) * 20, y: Y - 30 + Math.floor(i / 6) * 20 + (i % 3) * 4, rotation: "+=60", duration: .6, ease: "power2.in" }, `split+=${1.1 + i * .015}`);
+  });
+  tl.to(L.outer, { opacity: 0, duration: .5 }, "split+=.2")
+    .to(bag, { opacity: 1, duration: .4 }, "split+=1.5")
+    .to(seal, { opacity: 1, duration: .3 }, "split+=2.0")
+    .to(cap(S, "shave"), { opacity: 0, duration: .3 }, "split+=2.1")
+    .to(cap(S, "packed"), { opacity: 1, duration: .3 }, "split+=2.4");
+  drops(RX, 6, "split");
+  mark({ l: "pack", r: 3 });
+
+  // 右だけ、カビ付けを続ける（左はパックのまま待っている）
+  for (let i = 4; i <= 6; i++) {
+    mark({ l: "pack", r: i });
+    tl.addLabel("k" + i);
+    drops(RX, [0, 0, 0, 0, 5, 4, 2][i], "k" + i);
+    tl.to(R.body, { attr: { fill: STAGES[i].body }, duration: 1.2 })
+      .to(R.hl, { attr: { fill: STAGES[i].hl }, duration: 1.2 }, "<")
+      .to(R.molds[i - 3], { opacity: 1, duration: 1.2 }, "<")
+      .to(R.outer, { scale: [0, 0, 0, 0, .75, .72, .69][i], svgOrigin: `${RX} ${Y}`, duration: 1.2 }, "<");
+  }
+  mark({ l: "pack", r: "done" });
+  const end = cap(S, "end");
+  tl.to(cap(S, "packed"), { opacity: 0, duration: .3 })
+    .set(end, { opacity: 1 })
+    .from(end.querySelectorAll("p"), { opacity: 0, duration: .5, stagger: .8 })
+    .to({}, { duration: 1.2 });
+
+  // 上の工程名：スクロール位置から決める（戻しても合う）
+  const LNAME = { shave: ["削る", "機械で削って、袋へ"], pack: ["パック", "荒節を削ったもの・約1か月（仮）"] };
+  const RNAME = { done: ["本枯節", "ほんかれぶし・6か月以上（仮）"] };
+  tl.eventCallback("onUpdate", () => {
+    const t = tl.time();
+    let m = marks[0][1];
+    for (const [mt, lab] of marks) if (t >= mt - .001) m = lab;
+    if (typeof m.l === "number") { nameL.textContent = STAGES[m.l].name; subL.textContent = ""; }
+    else { nameL.textContent = LNAME[m.l][0]; subL.textContent = LNAME[m.l][1]; }
+    if (typeof m.r === "number") { nameR.textContent = STAGES[m.r].name; subR.textContent = ""; }
+    else { nameR.textContent = RNAME[m.r][0]; subR.textContent = RNAME[m.r][1]; }
   });
 }
 
-/* ---------- A ファーストビュー ---------- */
-function initFv() {
-  fadeInTitle("fv");
-}
-
-/* ---------- B 問い ---------- */
-function initQuestion() {
-  fadeInTitle("question");
-}
-
-/* ---------- C 解説① ---------- */
-function initExplain1() {
-  fadeInTitle("explain-1");
-}
-
-/* ---------- C 解説② ---------- */
+/* =========================================================
+   C 解説②：食べる前のひと手間（1つずつ大きく）
+   パック → 丸ごとに切り替え（GSAP ② レイヤー切替）→ 削ると香りが立つ
+   ========================================================= */
 function initExplain2() {
-  fadeInTitle("explain-2");
+  const S = "#explain-2";
+  const svg = document.querySelector(`${S} .art`);
+  const C = 640;
+
+  // パック（大きく）
+  const P = el("g", {}, svg);
+  makeBag(P, C, 305, 460, 330);
+  el("rect", { x: C - 230, y: 128, width: 460, height: 22, fill: "#1F1B16" }, P);
+  for (let i = 0; i < 21; i++) makeFlake(P, C - 120 + (i % 7) * 40 + rand() * 8, 240 + Math.floor(i / 7) * 55 + rand() * 8, rand() * 360, .6 + rand() * .15, i);
+
+  // 丸ごと（大きく）：本枯節 ＋ 削り器
+  const W = el("g", {}, svg);
+  const kz = el("g", {}, W);
+  el("rect", { x: C - 420, y: 372, width: 840, height: 44, fill: "#C9A980", stroke: "#1F1B16", "stroke-width": 2 }, kz);
+  el("line", { x1: C - 20, y1: 380, x2: C + 110, y2: 380, stroke: "#1F1B16", "stroke-width": 3 }, kz);
+  el("rect", { x: C - 420, y: 416, width: 840, height: 200, fill: "#B89A74", stroke: "#1F1B16", "stroke-width": 2 }, kz);
+  el("line", { x1: C - 420, y1: 520, x2: C + 420, y2: 520, stroke: "#1F1B16", "stroke-width": 1.5 }, kz);
+  el("circle", { cx: C, cy: 570, r: 9, fill: "#1F1B16" }, kz);
+  const B = makeBlock(W, C, 300, 1.35, 6, true);
+  B.molds.forEach(m => m.setAttribute("opacity", 1));
+
+  const flakeLayer = el("g", {}, svg), flakes = [];
+  for (let i = 0; i < 20; i++) {
+    const f = makeFlake(flakeLayer, 0, 0, rand() * 360, .75 + rand() * .25, i);
+    gsap.set(f, { x: C + 40, y: 378, opacity: 0 });
+    flakes.push(f);
+  }
+  const aroma = el("g", {}, svg), puffs = [];
+  for (let i = 0; i < 40; i++) puffs.push(el("circle", { r: 10 + rand() * 18, fill: "#B8754B", opacity: 0 }, aroma));
+  gsap.set([P, W], { opacity: 0 });
+
+  const tl = pinTimeline(S, 5000);
+  const pk = cap(S, "pack");
+  // パック
+  tl.fromTo(P, { opacity: 0, y: 40 }, { opacity: 1, y: 0 })
+    .set(pk, { opacity: 1 })
+    .from(pk.querySelectorAll("p"), { opacity: 0, y: 10, duration: .5, stagger: .5 })
+    .to({}, { duration: 1 })
+    // 切り替え：パックが左へはけて、丸ごとが右から入る
+    .to([P, pk], { opacity: 0, x: -200, duration: .8 })
+    .fromTo(W, { opacity: 0, x: 200 }, { opacity: 1, x: 0, duration: .8 })
+    .to(cap(S, "whole"), { opacity: 1, duration: .5 })
+    .to({}, { duration: .8 })
+    .to(cap(S, "whole"), { opacity: 0, duration: .4 });
+
+  // 4回削る：塊が前後に動くたびに、削り節がこぼれ、香りが立つ
+  for (let s = 0; s < 4; s++) {
+    const t = `k${s}`;
+    tl.addLabel(t, "+=.2");
+    tl.to(B.outer, { x: -160, duration: .6, ease: "power1.inOut" }, t)
+      .to(B.outer, { x: 0, duration: .6, ease: "power1.inOut" }, `${t}+=.65`);
+    flakes.slice(s * 5, s * 5 + 5).forEach((f, j) => {
+      tl.to(f, { opacity: 1, duration: .1 }, `${t}+=${.15 + j * .08}`)
+        .to(f, { x: C - 330 + (s * 5 + j) * 34, y: 632 + ((s * 5 + j) % 3) * 6, rotation: "+=160", duration: .8, ease: "power1.in" }, `${t}+=${.2 + j * .08}`);
+    });
+    puffs.slice(s * 10, s * 10 + 10).forEach((c, j) => {
+      const at = `${t}+=${.1 + j * .06}`, x0 = C + (rand() - .5) * 700;
+      tl.fromTo(c, { x: x0, y: 300 }, { x: x0 + (rand() - .5) * 160, y: 40 + rand() * 120, duration: 2.4, ease: "power1.out", immediateRender: false }, at)
+        .to(c, { keyframes: [{ opacity: .5, duration: .4 }, { opacity: .5, duration: 1.2 }, { opacity: 0, duration: .8 }], ease: "none" }, at);
+    });
+  }
+  tl.to(cap(S, "aroma"), { opacity: 1, duration: .6 }, "+=.3").to({}, { duration: 1.4 });
 }
 
-/* ---------- C 締め ---------- */
+/* =========================================================
+   C 締め：答え → 最後のひと手間
+   ========================================================= */
 function initEnding() {
-  fadeInTitle("ending");
-}
-
-/* ---------- 出典 ---------- */
-function initSources() {
-  fadeInTitle("sources");
+  const tl = pinTimeline("#ending", 1600);
+  tl.to(".ending__line", { opacity: 1, duration: .5, stagger: .7 })
+    .to({}, { duration: .8 });
 }
 
 /* ---------- 実行 ---------- */
@@ -59,4 +271,6 @@ initQuestion();
 initExplain1();
 initExplain2();
 initEnding();
-initSources();
+
+// フォントが読み込まれたら位置を計算し直す
+if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());

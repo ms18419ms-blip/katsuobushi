@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>パックと丸ごと。同じ、かつお節？</title>
+  <meta name="description" content="パックのかつお節と、丸ごとのかつお節。何が違うのかを、作り方の手間から解きほぐします。">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,61 +15,123 @@
 </head>
 <body>
 
+  <!-- ロゴ（仮：あとでSVG画像に差し替える） -->
+  <header class="logo" aria-label="ページのロゴ">
+    <span class="logo__mark">節</span>
+    <span class="logo__text">かつお節、ほどく。</span>
+  </header>
+
   <main>
 
-    <!-- A ファーストビュー -->
-    <section id="fv" class="section">
-      <div class="section__inner">
-        <p class="section__label">A ファーストビュー</p>
-        <h2 class="section__title">ファーストビュー</h2>
-        <p class="section__note">ふわふわの削り節が漂い、スクロールで集まって1本の塊になる。「かつお節は、もともと塊。」</p>
-        <img class="fv__block" src="asset/svg/block.svg" alt="かつお節の塊" width="620" height="160">
+    <!-- ================= A ファーストビュー ================= -->
+    <section id="fv" class="scene">
+      <div class="title">
+        <!-- タイトル（仮：あとで筆文字のSVG画像に差し替える） -->
+        <h1 class="title__main">パックと丸ごと。<br>同じ、かつお節？</h1>
+      </div>
+      <svg class="art" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <p class="caption caption--center fv__cap">かつお節は、もともと<em>塊</em>。</p>
+      <p class="scroll-hint">SCROLL</p>
+    </section>
+
+    <!-- ================= B 問い ================= -->
+    <section id="question" class="scene">
+      <svg class="art" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <p class="q__kan">カンッ</p>
+      <h2 class="q__text"><span>いつものパックとこの塊、</span><span><em>なにが違うの？</em></span></h2>
+    </section>
+
+    <!-- ================= C 解説① ================= -->
+    <section class="chapter">
+      <p class="chapter__num">解説 1</p>
+      <h2 class="chapter__title">作るまでの、手間</h2>
+    </section>
+
+    <section id="explain-1" class="scene">
+      <svg class="art" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <div class="caps">
+        <p class="caption caption--center" data-cap="same">ここまでは、同じ。</p>
+        <p class="caption caption--center" data-cap="ara">燻して乾かしたものを、<em>荒節</em>（あらぶし）という。</p>
+        <p class="caption caption--left" data-cap="shave">パックの多くは、この荒節を削ったもの</p>
+        <p class="caption caption--left" data-cap="packed">もう、パックになっている。</p>
+        <div class="caption caption--center caption--stack" data-cap="end">
+          <p data-line="1">丸ごとは、<em>ここでやっと</em>完成。</p>
+          <p data-line="2">カビ付けを重ねたものを、<em>本枯節</em>（ほんかれぶし）という。</p>
+          <p data-line="3">パックの多くは、カビ付けをしない<em>荒節</em>。</p>
+        </div>
       </div>
     </section>
 
-    <!-- B 問い -->
-    <section id="question" class="section">
-      <div class="section__inner">
-        <p class="section__label">B 問い</p>
-        <h2 class="section__title">問い</h2>
-        <p class="section__note">塊が2本、左右から近づいてぶつかり「カンッ」。「いつものパックとこの塊、なにが違うの？」</p>
+    <!-- ================= C 解説② ================= -->
+    <section class="chapter">
+      <p class="chapter__num">解説 2</p>
+      <h2 class="chapter__title">食べる前の、ひと手間</h2>
+    </section>
+
+    <section id="explain-2" class="scene">
+      <svg class="art" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      <div class="caps">
+        <div class="caption caption--center caption--stack caption--bottom" data-cap="pack">
+          <p class="big" data-line="1">パックの多くは、<em>荒節</em>を削ったもの。</p>
+          <p class="small" data-line="2">削ってすぐ袋へ。ガスを入れて香りを守り、開けたらすぐ使える。</p>
+        </div>
+        <p class="caption caption--center caption--top big" data-cap="whole">丸ごとで売られるのは、<em>本枯節</em>が中心。</p>
+        <p class="caption caption--center caption--bottom big" data-cap="aroma">削ったその場で、<em>香りが立つ</em>。</p>
       </div>
     </section>
 
-    <!-- C 解説① -->
-    <section id="explain-1" class="section">
-      <div class="section__inner">
-        <p class="section__label">C 解説①</p>
-        <h2 class="section__title">解説①</h2>
-        <p class="section__note">1本のかつお節を画面に固定し（味噌の樽と同じ形式）、スクロールで 生→煮る→燻す→カビ付け×4 と色・大きさ・言葉が変わる。燻すで「パックの多くは、ここまで（荒節）」、カビ付けで「丸ごとで削るのは、ここまで（本枯節）」。水分 28%→16%</p>
+    <!-- ================= C 締め ================= -->
+    <section id="ending" class="scene">
+      <div class="ending__lines">
+        <p class="ending__line">同じかつお節。</p>
+        <p class="ending__line">でも、かかっている<em>手間</em>が違う。</p>
+        <p class="ending__line ending__line--gap">職人が、半年かけた。</p>
+        <p class="ending__line ending__line--big">最後のひと手間は、<em>あなたが</em>。</p>
       </div>
     </section>
 
-    <!-- C 解説② -->
-    <section id="explain-2" class="section">
-      <div class="section__inner">
-        <p class="section__label">C 解説②</p>
-        <h2 class="section__title">解説②</h2>
-        <p class="section__note">パックと丸ごとの違い。丸ごとを削ると香りが立つ。「削りたてが一番香る」</p>
-      </div>
-    </section>
-
-    <!-- C 締め -->
-    <section id="ending" class="section">
-      <div class="section__inner">
-        <p class="section__label">C 締め</p>
-        <h2 class="section__title">締め</h2>
-        <p class="section__note">文字だけ。「昔は、どの家でも削っていた。」→「今は、削られたパックが当たり前。」→「一度、丸ごとから削ってみませんか？」</p>
-      </div>
-    </section>
-
-    <!-- 出典 -->
-    <section id="sources" class="section">
-      <div class="section__inner">
-        <p class="section__label">出典</p>
-        <h2 class="section__title">出典</h2>
-        <p class="section__note">資料名・発行元・発行年・URL</p>
-      </div>
+    <!-- ================= 出典 ================= -->
+    <section id="sources">
+      <h2 class="sources__title">出典</h2>
+      <ol class="sources__list">
+        <li>
+          <p class="src__name">かび付け中の成分変化（研究報告 第53号）</p>
+          <p class="src__meta">千葉県水産研究センター／発行年 要確認</p>
+          <p class="src__use">カビ付けで水分が約28%から約16%に減る</p>
+          <a class="src__url" href="https://www.pref.chiba.lg.jp/lab-suisan/suisan/kenkyu/bulletin/documents/53-12.pdf" target="_blank" rel="noopener">https://www.pref.chiba.lg.jp/lab-suisan/suisan/kenkyu/bulletin/documents/53-12.pdf</a>
+        </li>
+        <li>
+          <p class="src__name">助成研究報告（竹中慎治・神戸大学、題名 要確認）</p>
+          <p class="src__meta">公益財団法人 発酵研究所 助成研究報告／発行年 要確認</p>
+          <p class="src__use">カビ付けは約6か月、4回ほど繰り返す</p>
+          <a class="src__url" href="https://www.ifo.or.jp/rc_pdf/14-takenaka.pdf" target="_blank" rel="noopener">https://www.ifo.or.jp/rc_pdf/14-takenaka.pdf</a>
+        </li>
+        <li>
+          <p class="src__name">にっぽん伝統食図鑑「節類」</p>
+          <p class="src__meta">農林水産省／発行年 要確認</p>
+          <p class="src__use">燻したものが荒節、カビ付けを重ねたものが本枯節。焙乾とカビ付けで水分を減らす</p>
+          <a class="src__url" href="https://www.maff.go.jp/j/keikaku/syokubunka/traditional-foods/bunrui/fushirui.html" target="_blank" rel="noopener">https://www.maff.go.jp/j/keikaku/syokubunka/traditional-foods/bunrui/fushirui.html</a>
+        </li>
+        <li>
+          <p class="src__name">かつお節（にんべん取材記事）</p>
+          <p class="src__meta">三菱電機 club-me／発行年 要確認</p>
+          <p class="src__use">市販品の7〜8割は荒節。香りは揮発しやすい</p>
+          <a class="src__url" href="https://www.mitsubishielectric.co.jp/club-me/knowledge/washoku03/04katsuobushi/" target="_blank" rel="noopener">https://www.mitsubishielectric.co.jp/club-me/knowledge/washoku03/04katsuobushi/</a>
+        </li>
+        <li>
+          <p class="src__name">日本農林規格「削りぶし」JAS 1122</p>
+          <p class="src__meta">農林水産省／2024年</p>
+          <p class="src__use">削りぶしの包装に不活性ガスを入れる</p>
+          <a class="src__url" href="https://www.maff.go.jp/j/jas/jas_standard/attach/pdf/index-360.pdf" target="_blank" rel="noopener">https://www.maff.go.jp/j/jas/jas_standard/attach/pdf/index-360.pdf</a>
+        </li>
+        <li>
+          <p class="src__name">削り節の保存中の香りの変化（論文名 要確認）</p>
+          <p class="src__meta">日本味と匂学会誌 第24巻1号／2025年</p>
+          <p class="src__use">削ったあと、時間とともに香りの成分が減る</p>
+          <a class="src__url" href="https://www.jstage.jst.go.jp/article/bimi/24/1/24_38/_article/-char/ja" target="_blank" rel="noopener">https://www.jstage.jst.go.jp/article/bimi/24/1/24_38/_article/-char/ja</a>
+        </li>
+      </ol>
+      <p class="sources__note">※「丸ごとで売られるのは本枯節が中心」「荒節は約1か月・本枯節は6か月以上」の出典は確認中</p>
     </section>
 
   </main>
@@ -79,6 +142,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script>window.ScrollTrigger || document.write('<script src="js/vendor/ScrollTrigger.min.js"><\/script>');</script>
 
+  <script src="js/parts.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -1,132 +1,126 @@
 /* =========================================================
-   かつお節のWebページ：基本スタイル
+   かつお節のWebページ：スタイル
    ========================================================= */
 
-/* ---------- 変数（色・フォント） ---------- */
 :root {
-  /* 色 */
   --color-bg: #F4EFE6;      /* 生成り（背景） */
   --color-ink: #1F1B16;     /* 墨（文字） */
   --color-accent: #8A3A1C;  /* かつお色（強調） */
   --color-sub: #8B8176;     /* 補助 */
+  --color-line: #CFC5B5;
 
-  /* かつお節の工程4色 */
-  --color-raw: #C8473C;     /* 生 */
-  --color-boiled: #B5735A;  /* 煮る */
-  --color-smoked: #3D2416;  /* 燻す（荒節） */
-  --color-mold: #7E776A;    /* カビ付け（本枯節） */
-
-  /* フォント */
   --font-mincho: "Zen Old Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
   --font-sans: "Noto Sans JP", "Yu Gothic", "Hiragino Sans", sans-serif;
-
-  /* 線 */
-  --line: 1.5px solid var(--color-ink);
-
-  /* 余白 */
-  --gutter: clamp(16px, 5vw, 80px);
 }
 
-/* ---------- リセット ---------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+p, h1, h2 { margin: 0; }
 
 body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 16px;
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-img,
-svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
+em { font-style: normal; color: var(--color-accent); }
+
+/* ---------- ロゴ（仮） ---------- */
+.logo {
+  position: fixed; top: 20px; left: 24px; z-index: 100;
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-mincho); font-size: 15px; letter-spacing: .15em;
+  mix-blend-mode: multiply;
+}
+.logo__mark {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  background: var(--color-ink); color: var(--color-bg); font-size: 18px; letter-spacing: 0;
 }
 
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
+/* ---------- 画面に固定する場面 ---------- */
+.scene { position: relative; height: 100vh; overflow: hidden; }
+.scene .art { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* 強調したい言葉だけ、かつお色 */
-.accent {
-  color: var(--color-accent);
-}
-
-/* ---------- セクション共通 ---------- */
-.section {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  padding: 80px var(--gutter);
-  border-bottom: var(--line);
-}
-
-.section:last-child {
-  border-bottom: none;
-}
-
-.section__inner {
-  width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-}
-
-.section__label {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  color: var(--color-sub);
-}
-
-.section__title {
-  margin-top: 8px;
+/* ---------- キャプション（場面の言葉） ---------- */
+.caption {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: 9vh; width: 92vw; text-align: center;
   font-family: var(--font-mincho);
-  font-weight: 700;
-  font-size: clamp(28px, 5vw, 56px);
-  line-height: 1.4;
-  letter-spacing: 0.04em;
+  font-size: clamp(17px, 2vw, 27px); letter-spacing: .14em; line-height: 1.7;
+  opacity: 0; pointer-events: none;
+}
+.caption--left { left: 28%; width: 44vw; font-family: var(--font-sans); font-size: clamp(12px, 1.1vw, 15px); color: var(--color-sub); }
+.caption--top { top: 9vh; bottom: auto; }
+.caption--stack p + p { margin-top: .4em; }
+.caption .big, .caption.big { font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .16em; }
+.caption .small { font-family: var(--font-sans); font-size: clamp(12px, 1.1vw, 15px); color: var(--color-sub); letter-spacing: .1em; }
+
+/* SVGの中の文字 */
+.svg-name { font-family: var(--font-mincho); font-size: 30px; fill: var(--color-ink); letter-spacing: .25em; }
+.svg-sub  { font-family: var(--font-sans); font-size: 14px; fill: var(--color-sub); letter-spacing: .12em; }
+.svg-small { font-family: var(--font-sans); font-size: 15px; fill: var(--color-sub); letter-spacing: .12em; }
+
+/* ---------- A ファーストビュー ---------- */
+#fv .title { position: absolute; top: 14vh; left: 0; right: 0; text-align: center; z-index: 2; }
+.title__main {
+  font-family: var(--font-mincho); font-weight: 400;
+  font-size: clamp(34px, 5.2vw, 76px); line-height: 1.45; letter-spacing: .14em;
+}
+.scroll-hint {
+  position: absolute; bottom: 4vh; left: 50%; transform: translateX(-50%);
+  font-size: 11px; letter-spacing: .4em; color: var(--color-sub);
 }
 
-.section__note {
-  margin-top: 24px;
-  max-width: 40em;
-  font-size: 14px;
-  color: var(--color-sub);
-  overflow-wrap: anywhere;
+/* ---------- B 問い ---------- */
+.q__kan {
+  position: absolute; left: 50%; top: 14vh; transform: translateX(-50%);
+  font-family: var(--font-mincho); font-weight: 700;
+  font-size: clamp(56px, 9vw, 140px); color: var(--color-accent); letter-spacing: .05em;
+  opacity: 0; white-space: nowrap;
 }
+.q__text {
+  position: absolute; left: 0; right: 0; bottom: 14vh; text-align: center;
+  font-family: var(--font-mincho); font-weight: 400;
+  font-size: clamp(24px, 4vw, 58px); line-height: 1.6; letter-spacing: .12em;
+}
+.q__text span { display: block; opacity: 0; }
 
-/* ---------- fv ---------- */
-.fv__block {
-  width: min(620px, 100%);
-  margin-top: 48px;
+/* ---------- 章の区切り ---------- */
+.chapter {
+  height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
 }
+.chapter__num { font-size: 13px; letter-spacing: .4em; color: var(--color-accent); }
+.chapter__title { font-family: var(--font-mincho); font-weight: 400; font-size: clamp(32px, 5vw, 64px); letter-spacing: .2em; }
+
+/* ---------- C 締め ---------- */
+#ending { display: flex; align-items: center; justify-content: center; }
+.ending__lines { text-align: center; font-family: var(--font-mincho); }
+.ending__line { font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .16em; line-height: 2; opacity: 0; }
+.ending__line--gap { margin-top: 1.6em; }
+.ending__line--big { font-size: clamp(26px, 3.6vw, 52px); }
+
+/* ---------- 出典 ---------- */
+#sources { padding: 120px clamp(20px, 8vw, 120px) 100px; border-top: 1px solid var(--color-line); }
+.sources__title { font-family: var(--font-mincho); font-weight: 400; font-size: 28px; letter-spacing: .2em; margin-bottom: 36px; }
+.sources__list { margin: 0; padding-left: 1.4em; display: grid; gap: 26px; max-width: 900px; }
+.sources__list li { font-size: 14px; }
+.src__name { font-weight: 500; }
+.src__meta, .src__use { color: var(--color-sub); font-size: 13px; }
+.src__url { color: var(--color-accent); font-size: 12px; word-break: break-all; }
+.sources__note { margin-top: 36px; font-size: 12px; color: var(--color-sub); }
 
 /* ---------- スマホ ---------- */
-@media (max-width: 600px) {
-  .section {
-    padding: 64px 16px;
-  }
-
-  .section__note {
-    font-size: 13px;
-  }
+@media (max-width: 700px) {
+  .logo__text { display: none; }
+  .caption--left { left: 50%; width: 90vw; bottom: 22vh; }
+  .caption { bottom: 12vh; }
+  .caption--top { top: 12vh; }
+  .caption { font-size: 15px; letter-spacing: .06em; }
+  .caption .big, .caption.big { font-size: 18px; letter-spacing: .08em; }
+  .ending__line { font-size: 17px; letter-spacing: .08em; }
+  .ending__line--big { font-size: 21px; }
+  .q__text { font-size: 22px; letter-spacing: .06em; }
 }
