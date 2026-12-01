@@ -1,0 +1,132 @@
+/* =========================================================
+   かつお節のWebページ：基本スタイル
+   ========================================================= */
+
+/* ---------- 変数（色・フォント） ---------- */
+:root {
+  /* 色 */
+  --color-bg: #F4EFE6;      /* 生成り（背景） */
+  --color-ink: #1F1B16;     /* 墨（文字） */
+  --color-accent: #8A3A1C;  /* かつお色（強調） */
+  --color-sub: #8B8176;     /* 補助 */
+
+  /* かつお節の工程4色 */
+  --color-raw: #C8473C;     /* 生 */
+  --color-boiled: #B5735A;  /* 煮る */
+  --color-smoked: #3D2416;  /* 燻す（荒節） */
+  --color-mold: #7E776A;    /* カビ付け（本枯節） */
+
+  /* フォント */
+  --font-mincho: "Zen Old Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --font-sans: "Noto Sans JP", "Yu Gothic", "Hiragino Sans", sans-serif;
+
+  /* 線 */
+  --line: 1.5px solid var(--color-ink);
+
+  /* 余白 */
+  --gutter: clamp(16px, 5vw, 80px);
+}
+
+/* ---------- リセット ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* 強調したい言葉だけ、かつお色 */
+.accent {
+  color: var(--color-accent);
+}
+
+/* ---------- セクション共通 ---------- */
+.section {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 80px var(--gutter);
+  border-bottom: var(--line);
+}
+
+.section:last-child {
+  border-bottom: none;
+}
+
+.section__inner {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.section__label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--color-sub);
+}
+
+.section__title {
+  margin-top: 8px;
+  font-family: var(--font-mincho);
+  font-weight: 700;
+  font-size: clamp(28px, 5vw, 56px);
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+}
+
+.section__note {
+  margin-top: 24px;
+  max-width: 40em;
+  font-size: 14px;
+  color: var(--color-sub);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- fv ---------- */
+.fv__block {
+  width: min(620px, 100%);
+  margin-top: 48px;
+}
+
+/* ---------- スマホ ---------- */
+@media (max-width: 600px) {
+  .section {
+    padding: 64px 16px;
+  }
+
+  .section__note {
+    font-size: 13px;
+  }
+}
