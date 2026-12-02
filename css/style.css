@@ -28,16 +28,22 @@ body {
 
 em { font-style: normal; color: var(--color-accent); }
 
-/* ---------- ロゴ（仮） ---------- */
+/* ---------- ロゴ：印 ＋ 柱（章名） ---------- */
 .logo {
   position: fixed; top: 20px; left: 24px; z-index: 100;
-  display: flex; align-items: center; gap: 10px;
-  font-family: var(--font-mincho); font-size: 15px; letter-spacing: .15em;
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--font-mincho);
 }
 .logo__mark {
-  display: grid; place-items: center; width: 34px; height: 34px;
-  background: var(--color-ink); color: var(--color-bg); font-size: 18px; letter-spacing: 0;
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 3px;
+  background: var(--color-accent); color: var(--color-bg); font-size: 19px; font-weight: 700;
 }
+.logo__text {
+  position: relative; overflow: hidden; height: 1.6em;
+  font-size: 13px; letter-spacing: .18em; color: var(--color-sub);
+  padding-left: 14px; border-left: 1px solid var(--color-line);
+}
+.logo__label { display: block; white-space: nowrap; line-height: 1.6em; }
 
 /* ---------- 画面に固定する場面 ---------- */
 .scene { position: relative; height: 100vh; overflow: hidden; }
@@ -46,12 +52,13 @@ em { font-style: normal; color: var(--color-accent); }
 /* ---------- キャプション（場面の言葉） ---------- */
 .caption {
   position: absolute; left: 50%; transform: translateX(-50%);
-  bottom: 9vh; width: 92vw; text-align: center;
+  bottom: 9vh; width: 92vw; text-align: center; z-index: 3; text-shadow: 0 0 12px var(--color-bg), 0 0 4px var(--color-bg);
   font-family: var(--font-mincho);
   font-size: clamp(17px, 2vw, 27px); letter-spacing: .14em; line-height: 1.7;
   opacity: 0; pointer-events: none;
 }
-.caption--left { left: 28%; width: 44vw; font-family: var(--font-sans); font-size: clamp(12px, 1.1vw, 15px); color: var(--color-sub); }
+.caption--left, .caption--right { left: 28%; width: 44vw; font-family: var(--font-sans); font-size: clamp(12px, 1.1vw, 15px); color: var(--color-sub); }
+.caption--right { left: 72%; }
 .caption--top { top: 9vh; bottom: auto; }
 .caption--stack p + p { margin-top: .4em; }
 .caption .big, .caption.big { font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .16em; }
@@ -65,11 +72,8 @@ em { font-style: normal; color: var(--color-accent); }
 /* ---------- A ファーストビュー ---------- */
 /* タイトル：右側に縦書き（筆文字のSVGに差し替える予定） */
 #fv .title { position: absolute; top: 10vh; right: 8vw; z-index: 2; }
-.title__main {
-  writing-mode: vertical-rl;
-  font-family: var(--font-mincho); font-weight: 400;
-  font-size: clamp(40px, 8vh, 88px); line-height: 1.6; letter-spacing: .2em;
-}
+.title__main { margin: 0; line-height: 0; }
+.title__img { display: block; height: 62vh; width: auto; }
 #fv .fv__cap { left: 40.6%; width: 60vw; }
 .scroll-hint {
   position: absolute; bottom: 4vh; left: 50%; transform: translateX(-50%);
@@ -117,10 +121,12 @@ em { font-style: normal; color: var(--color-accent); }
 /* ---------- スマホ ---------- */
 @media (max-width: 700px) {
   #fv .title { top: 9vh; right: 6vw; }
-  .title__main { font-size: 34px; }
+  .title__img { height: 40vh; }
   #fv .fv__cap { left: 50%; width: 90vw; }
-  .logo__text { display: none; }
-  .caption--left { left: 50%; width: 90vw; bottom: 22vh; }
+  .logo { top: 14px; left: 16px; gap: 10px; }
+  .logo__mark { width: 28px; height: 28px; font-size: 16px; }
+  .logo__text { font-size: 11px; letter-spacing: .12em; padding-left: 10px; }
+  .caption--left, .caption--right { left: 50%; width: 90vw; bottom: 22vh; }
   .caption { bottom: 12vh; }
   .caption--top { top: 12vh; }
   .caption { font-size: 15px; letter-spacing: .06em; }

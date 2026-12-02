@@ -167,7 +167,7 @@ function initExplain1() {
     .to(bag, { opacity: 1, duration: .4 }, "split+=1.5")
     .to(seal, { opacity: 1, duration: .3 }, "split+=2.0")
     .to(cap(S, "shave"), { opacity: 0, duration: .3 }, "split+=2.1")
-    .to(cap(S, "packed"), { opacity: 1, duration: .3 }, "split+=2.4");
+    .to(cap(S, "mold"), { opacity: 1, duration: .3 }, "split+=2.4");
   drops(RX, 6, "split");
   mark({ l: "pack", r: 3 });
 
@@ -183,14 +183,14 @@ function initExplain1() {
   }
   mark({ l: "pack", r: "done" });
   const end = cap(S, "end");
-  tl.to(cap(S, "packed"), { opacity: 0, duration: .3 })
+  tl.to(cap(S, "mold"), { opacity: 0, duration: .3 })
     .set(end, { opacity: 1 })
     .from(end.querySelectorAll("p"), { opacity: 0, duration: .5, stagger: .8 })
     .to({}, { duration: 1.2 });
 
   // 上の工程名：スクロール位置から決める（戻しても合う）
-  const LNAME = { shave: ["削る", "機械で削って、袋へ"], pack: ["パック", "荒節を削ったもの"] };
-  const RNAME = { done: ["本枯節", "ほんかれぶし・半年以上"] };
+  const LNAME = { shave: ["削る", "機械で削って、袋へ"], pack: ["パック", ""] };
+  const RNAME = { done: ["本枯節", ""] };
   tl.eventCallback("onUpdate", () => {
     const t = tl.time();
     let m = marks[0][1];
@@ -268,7 +268,8 @@ function initExplain2() {
         .to(c, { keyframes: [{ opacity: .5, duration: .4 }, { opacity: .5, duration: 1.2 }, { opacity: 0, duration: .8 }], ease: "none" }, at);
     });
   }
-  tl.to(cap(S, "aroma"), { opacity: 1, duration: .6 }, "+=.3").to({}, { duration: 1.4 });
+  // 香りの字幕：1回目に削ったところで出す
+  tl.to(cap(S, "aroma"), { opacity: 1, duration: .5 }, "k0+=.5").to({}, { duration: 1.4 });
 }
 
 /* =========================================================
@@ -286,6 +287,29 @@ initQuestion();
 initExplain1();
 initExplain2();
 initEnding();
+
+/* ---------- ロゴの柱：いま読んでいる章名に切り替える ---------- */
+function initLogoLabel() {
+  const label = document.querySelector(".logo__label");
+  let current = label.textContent;
+  const change = (text) => {
+    if (!text || text === current) return;
+    current = text;
+    gsap.timeline()
+      .to(label, { y: "-100%", opacity: 0, duration: .25, ease: "power2.in" })
+      .add(() => { label.textContent = text; })
+      .fromTo(label, { y: "100%", opacity: 0 }, { y: "0%", opacity: 1, duration: .35, ease: "power2.out" });
+  };
+  const secs = [...document.querySelectorAll("main section[data-label]")];
+  secs.forEach((sec, i) => {
+    ScrollTrigger.create({
+      trigger: sec, start: "top 50%", end: "bottom 50%",
+      onEnter: () => change(sec.dataset.label),
+      onEnterBack: () => change(sec.dataset.label),
+    });
+  });
+}
+initLogoLabel();
 
 // フォントが読み込まれたら位置を計算し直す
 if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());

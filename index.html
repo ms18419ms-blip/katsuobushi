@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>パックと丸ごと。同じ、かつお節？</title>
+  <title>パックと丸ごと、同じかつお節なのか</title>
   <meta name="description" content="パックのかつお節と、丸ごとのかつお節。何が違うのかを、作り方の手間から解きほぐします。">
 
   <!-- Google Fonts -->
@@ -15,19 +15,21 @@
 </head>
 <body>
 
-  <!-- ロゴ（仮：あとでSVG画像に差し替える） -->
+  <!-- ロゴ：印（仮：あとでSVGに差し替える）＋ 右の柱（いま読んでいる章名。スクロールで変わる） -->
   <header class="logo" aria-label="ページのロゴ">
-    <span class="logo__mark">節</span>
-    <span class="logo__text">かつお節、ほどく。</span>
+    <span class="logo__mark" aria-hidden="true">節</span>
+    <span class="logo__text" aria-live="polite"><span class="logo__label">かつお節は、塊</span></span>
   </header>
 
   <main>
 
     <!-- ================= A ファーストビュー ================= -->
-    <section id="fv" class="scene">
+    <section data-label="かつお節は、塊" id="fv" class="scene">
       <div class="title">
-        <!-- タイトル（仮：あとで筆文字のSVG画像に差し替える） -->
-        <h1 class="title__main">パックと丸ごと。<br>同じ、かつお節？</h1>
+        <!-- タイトル：筆文字SVG（頭そろえ） -->
+        <h1 class="title__main" aria-label="パックと丸ごと、同じかつお節なのか">
+          <img class="title__img" src="asset/svg/title-b.svg" alt="">
+        </h1>
       </div>
       <svg class="art" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
       <p class="caption caption--center fv__cap">かつお節は、もともと<em>塊</em>。</p>
@@ -35,25 +37,24 @@
     </section>
 
     <!-- ================= B 問い ================= -->
-    <section id="question" class="scene">
+    <section data-label="なにが違う？" id="question" class="scene">
       <svg class="art" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
       <p class="q__kan">カンッ</p>
       <h2 class="q__text"><span>いつものパックとこの塊、</span><span><em>なにが違うの？</em></span></h2>
     </section>
 
     <!-- ================= C 解説① ================= -->
-    <section class="chapter">
-      <p class="chapter__num">解説 1</p>
+    <section data-label="作るまでの、手間" class="chapter">
       <h2 class="chapter__title">作るまでの、手間</h2>
     </section>
 
-    <section id="explain-1" class="scene">
+    <section data-label="作るまでの、手間" id="explain-1" class="scene">
       <svg class="art" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
       <div class="caps">
         <p class="caption caption--center" data-cap="same">ここまでは、同じ。</p>
         <p class="caption caption--center" data-cap="ara">煮て燻したものを、<em>荒節</em>（あらぶし）という。</p>
         <p class="caption caption--left" data-cap="shave">パックの多くは、この荒節を削ったもの</p>
-        <p class="caption caption--left" data-cap="packed">もう、パックになっている。</p>
+        <p class="caption caption--right" data-cap="mold">丸ごとは、ここから<em>カビ付け</em>を重ねる。</p>
         <div class="caption caption--center caption--stack" data-cap="end">
           <p data-line="1">丸ごとは、<em>ここでやっと</em>完成。</p>
           <p data-line="2">カビ付けを重ねたものを、<em>本枯節</em>（ほんかれぶし）という。</p>
@@ -63,25 +64,23 @@
     </section>
 
     <!-- ================= C 解説② ================= -->
-    <section class="chapter">
-      <p class="chapter__num">解説 2</p>
+    <section data-label="食べる前の、ひと手間" class="chapter">
       <h2 class="chapter__title">食べる前の、ひと手間</h2>
     </section>
 
-    <section id="explain-2" class="scene">
+    <section data-label="食べる前の、ひと手間" id="explain-2" class="scene">
       <svg class="art" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
       <div class="caps">
         <div class="caption caption--center caption--stack caption--bottom" data-cap="pack">
-          <p class="big" data-line="1">パックの多くは、<em>荒節</em>を削ったもの。</p>
-          <p class="small" data-line="2">削ってすぐ袋へ。ガスを入れて包み、開けたらすぐ使える。</p>
+          <p data-line="1">削ってすぐ袋へ。ガスを入れて包み、開けたらすぐ使える。</p>
         </div>
         <p class="caption caption--center caption--top big" data-cap="whole">この<em>本枯節</em>を、自分で削る。</p>
-        <p class="caption caption--center caption--bottom big" data-cap="aroma">削ったその場で、<em>香りが立つ</em>。</p>
+        <p class="caption caption--center caption--top big" data-cap="aroma">削ったその場で、<em>香りが立つ</em>。</p>
       </div>
     </section>
 
     <!-- ================= C 締め ================= -->
-    <section id="ending" class="scene">
+    <section data-label="最後のひと手間" id="ending" class="scene">
       <div class="ending__lines">
         <p class="ending__line">同じかつお節。</p>
         <p class="ending__line">でも、かかっている<em>手間</em>が違う。</p>
@@ -91,7 +90,7 @@
     </section>
 
     <!-- ================= 出典 ================= -->
-    <section id="sources">
+    <section data-label="出典" id="sources">
       <h2 class="sources__title">出典</h2>
       <ol class="sources__list">
         <li>
