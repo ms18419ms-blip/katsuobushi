@@ -174,8 +174,8 @@ function initExplain1() {
     .to({}, { duration: 1.2 });
 
   // 上の工程名：スクロール位置から決める（戻しても合う）
-  const LNAME = { shave: ["削る", "機械で削って、袋へ"], pack: ["パック", "荒節を削ったもの・約1か月（仮）"] };
-  const RNAME = { done: ["本枯節", "ほんかれぶし・6か月以上（仮）"] };
+  const LNAME = { shave: ["削る", "機械で削って、袋へ"], pack: ["パック", "荒節を削ったもの"] };
+  const RNAME = { done: ["本枯節", "ほんかれぶし・半年以上"] };
   tl.eventCallback("onUpdate", () => {
     const t = tl.time();
     let m = marks[0][1];
