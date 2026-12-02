@@ -19,16 +19,31 @@ const cap = (sec, name) => document.querySelector(`${sec} [data-cap="${name}"]`)
    ========================================================= */
 function initFv() {
   const svg = document.querySelector("#fv .art");
-  const CX = 640, CY = 500;
-  const block = makeBlock(svg, CX, CY, .8, 2);
+  // タイトルは右に縦書き。絵は左側（中心 x=520）を使う
+  const CX = 520, CY = 470;
+  // スマホ：左側の絵の部分を画面いっぱいに映す
+  const narrow = window.innerWidth < 700;
+  // 削り節を置く範囲（右のタイトルにかからないように）
+  const X0 = narrow ? 340 : 30, X1 = narrow ? 545 : 860;
+  if (narrow) {
+    svg.setAttribute("viewBox", "170 0 700 800");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  }
+  // 手前の大きい削り節をぼかす（奥行き）
+  const defs = el("defs", {}, svg);
+  const blur = el("filter", { id: "fv-blur", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+  el("feGaussianBlur", { stdDeviation: 4 }, blur);
+
+  const block = makeBlock(svg, CX, CY, narrow ? .5 : .8, 2);
   gsap.set(block.outer, { opacity: 0, scale: .6, svgOrigin: `${CX} ${CY}` });
 
   const flakes = [];
-  for (let i = 0; i < 40; i++) {
-    const move = el("g", {}, svg);           // スクロールで動かす
+  for (let i = 0; i < (narrow ? 40 : 72); i++) {
+    const near = i % 10 === 0;               // 10枚に1枚は手前の大きい削り節
+    const move = el("g", near ? { filter: "url(#fv-blur)", opacity: .45 } : {}, svg);  // スクロールで動かす
     const float = el("g", {}, move);         // ふわふわ漂う
-    makeFlake(float, 0, 0, rand() * 360, .7 + rand() * .5, i);
-    const x = 60 + rand() * 1160, y = 330 + rand() * 430;
+    makeFlake(float, 0, 0, rand() * 360, near ? 1.8 + rand() * .8 : .55 + rand() * .6, i);
+    const x = X0 + rand() * (X1 - X0), y = 80 + rand() * 690;
     gsap.set(move, { x, y });
     gsap.to(float, { y: "+=" + (8 + rand() * 14), rotation: (rand() - .5) * 30, duration: 2 + rand() * 2, repeat: -1, yoyo: true, ease: "sine.inOut", delay: rand() * 2 });
     flakes.push(move);
@@ -37,8 +52,8 @@ function initFv() {
   const tl = pinTimeline("#fv", 1800);
   tl.to("#fv .scroll-hint", { opacity: 0, duration: .2 }, 0);
   flakes.forEach((f, i) => {
-    tl.to(f, { x: CX - 220 + rand() * 440, y: CY - 30 + rand() * 60, scale: .5, duration: 1.4, ease: "power2.in" }, i * .015)
-      .to(f, { opacity: 0, duration: .3 }, 1.2 + i * .015);
+    tl.to(f, { x: CX - (narrow ? 130 : 220) + rand() * (narrow ? 260 : 440), y: CY - 30 + rand() * 60, scale: .4, duration: 1.4, ease: "power2.in" }, i * .01)
+      .to(f, { opacity: 0, duration: .3 }, 1.2 + i * .01);
   });
   tl.to(block.outer, { opacity: 1, scale: 1, duration: .6 }, 1.25)
     .to(".fv__cap", { opacity: 1, duration: .4 }, 1.9)
@@ -54,7 +69,7 @@ function initQuestion() {
   const L = makeBlock(svg, 470, Y, .55, 2);
   const R = makeBlock(svg, 810, Y, .55, 2);
   gsap.set(R.outer.firstChild, { attr: { transform: `translate(810,${Y}) scale(-.55,.55) translate(-310,-100)` } }); // 右は左右反転
-  const burst = el("g", { stroke: "#8A3A1C", "stroke-width": 3, "stroke-linecap": "round", opacity: 0 }, svg);
+  const burst = el("g", { stroke: "#D0703C", "stroke-width": 3, "stroke-linecap": "round", opacity: 0 }, svg);
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
     el("line", { x1: 640 + Math.cos(a) * 60, y1: Y + Math.sin(a) * 60, x2: 640 + Math.cos(a) * 120, y2: Y + Math.sin(a) * 120 }, burst);
@@ -92,8 +107,8 @@ function initExplain1() {
 
   // パックの袋（塊と同じ高さ）
   const bag = makeBag(svg, LX, Y, 220, 150);
-  el("path", { d: `M${LX - 110},${Y - 75} ` + "l11,-10 l11,10 ".repeat(10), fill: "none", stroke: "#1F1B16", "stroke-width": 1.5 }, bag);
-  const seal = el("rect", { x: LX - 110, y: Y - 87, width: 220, height: 14, fill: "#1F1B16" }, svg);
+  el("path", { d: `M${LX - 110},${Y - 75} ` + "l11,-10 l11,10 ".repeat(10), fill: "none", stroke: COLORS.bagLine, "stroke-width": 1.5 }, bag);
+  const seal = el("rect", { x: LX - 110, y: Y - 87, width: 220, height: 14, fill: COLORS.bagTop }, svg);
   gsap.set([bag, seal], { opacity: 0 });
   // 削り節（塊がほどけて、袋へ集まる）
   const flakeLayer = el("g", {}, svg), flakes = [];
@@ -110,7 +125,7 @@ function initExplain1() {
   const mark = label => marks.push([tl.duration(), label]);
   function drops(cx, n, at) {
     for (let k = 0; k < n; k++) {
-      const d = el("path", { d: SHAPE.drop, fill: "#8FA7B3", opacity: 0 }, dropLayer);
+      const d = el("path", { d: SHAPE.drop, fill: COLORS.drop, opacity: 0 }, dropLayer);
       const x = cx + (rand() - .5) * 340, y0 = Y - 20 + (rand() - .5) * 20;
       gsap.set(d, { x, y: y0, scale: .8 + rand() * .6 });
       tl.to(d, { opacity: .85, duration: .15 }, `${at}+=${k * .06}`)
@@ -199,17 +214,17 @@ function initExplain2() {
   // パック（大きく）
   const P = el("g", {}, svg);
   makeBag(P, C, 305, 460, 330);
-  el("rect", { x: C - 230, y: 128, width: 460, height: 22, fill: "#1F1B16" }, P);
+  el("rect", { x: C - 230, y: 128, width: 460, height: 22, fill: COLORS.bagTop }, P);
   for (let i = 0; i < 21; i++) makeFlake(P, C - 120 + (i % 7) * 40 + rand() * 8, 240 + Math.floor(i / 7) * 55 + rand() * 8, rand() * 360, .6 + rand() * .15, i);
 
   // 丸ごと（大きく）：本枯節 ＋ 削り器
   const W = el("g", {}, svg);
   const kz = el("g", {}, W);
-  el("rect", { x: C - 420, y: 372, width: 840, height: 44, fill: "#C9A980", stroke: "#1F1B16", "stroke-width": 2 }, kz);
-  el("line", { x1: C - 20, y1: 380, x2: C + 110, y2: 380, stroke: "#1F1B16", "stroke-width": 3 }, kz);
-  el("rect", { x: C - 420, y: 416, width: 840, height: 200, fill: "#B89A74", stroke: "#1F1B16", "stroke-width": 2 }, kz);
-  el("line", { x1: C - 420, y1: 520, x2: C + 420, y2: 520, stroke: "#1F1B16", "stroke-width": 1.5 }, kz);
-  el("circle", { cx: C, cy: 570, r: 9, fill: "#1F1B16" }, kz);
+  el("rect", { x: C - 420, y: 372, width: 840, height: 44, fill: COLORS.woodTop, stroke: COLORS.woodLine, "stroke-width": 2 }, kz);
+  el("line", { x1: C - 20, y1: 380, x2: C + 110, y2: 380, stroke: COLORS.woodLine, "stroke-width": 3 }, kz);
+  el("rect", { x: C - 420, y: 416, width: 840, height: 200, fill: COLORS.woodBox, stroke: COLORS.woodLine, "stroke-width": 2 }, kz);
+  el("line", { x1: C - 420, y1: 520, x2: C + 420, y2: 520, stroke: COLORS.woodLine, "stroke-width": 1.5 }, kz);
+  el("circle", { cx: C, cy: 570, r: 9, fill: COLORS.woodLine }, kz);
   const B = makeBlock(W, C, 300, 1.35, 6, true);
   B.molds.forEach(m => m.setAttribute("opacity", 1));
 
@@ -220,7 +235,7 @@ function initExplain2() {
     flakes.push(f);
   }
   const aroma = el("g", {}, svg), puffs = [];
-  for (let i = 0; i < 40; i++) puffs.push(el("circle", { r: 10 + rand() * 18, fill: "#B8754B", opacity: 0 }, aroma));
+  for (let i = 0; i < 40; i++) puffs.push(el("circle", { r: 10 + rand() * 18, fill: COLORS.aroma, opacity: 0 }, aroma));
   gsap.set([P, W], { opacity: 0 });
 
   const tl = pinTimeline(S, 5000);

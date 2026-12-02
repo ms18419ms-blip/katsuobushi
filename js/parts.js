@@ -21,6 +21,19 @@ const SHAPE = {
 };
 const FLAKE_COLORS = ["#D99F78", "#C98A63", "#E3B28C"];
 
+/* ---- 部品の色（墨色の背景に合わせた落ち着いた色） ---- */
+const COLORS = {
+  bag: "#C9BA9C",        // 袋：クラフト紙のような色
+  bagWindow: "#B5A586",  // 袋の窓
+  bagLine: "#6E604E",
+  bagTop: "#6B4A34",     // 袋の口（閉じる帯）
+  woodTop: "#7A6248",    // 削り器：刃のある台
+  woodBox: "#5E4A38",    // 削り器：箱
+  woodLine: "#2A211A",
+  aroma: "#E0A070",      // 香りの粒
+  drop: "#8FA7B3",       // 水のしずく
+};
+
 /* ---- 工程ごとの色（本体, ハイライト） ---- */
 const STAGES = [
   { name: "生",             body: "#C8473C", hl: "#D8675C" },
@@ -65,7 +78,8 @@ function svgText(parent, x, y, str, cls, anchor = "middle") {
 function makeBlock(parent, cx, cy, scale, stage = 0, withMold = false) {
   const outer = el("g", {}, parent);
   const g = el("g", { transform: `translate(${cx},${cy}) scale(${scale}) translate(-310,-100)` }, outer);
-  const body = el("path", { d: SHAPE.body, fill: STAGES[stage].body }, g);
+  // ふちに細い光の線（暗い背景でも塊が沈まないように）
+  const body = el("path", { d: SHAPE.body, fill: STAGES[stage].body, stroke: "#8C7A66", "stroke-width": 1.2 / scale, "stroke-opacity": .55 }, g);
   el("path", { d: SHAPE.underside, fill: "#000", opacity: .18 }, g);
   const hl = el("path", { d: SHAPE.highlight, fill: STAGES[stage].hl }, g);
   const gr = el("g", { fill: "none", stroke: "#000", "stroke-opacity": .18, "stroke-width": 2 / scale, "stroke-linecap": "round" }, g);
@@ -93,8 +107,8 @@ function makeFlake(parent, x, y, rot, scale, i) {
 /* ---- パックの袋：中心(cx,cy)、幅w・高さh ---- */
 function makeBag(parent, cx, cy, w, h, label = true) {
   const g = el("g", {}, parent);
-  el("rect", { x: cx - w / 2, y: cy - h / 2, width: w, height: h, fill: "#FBF8F2", stroke: "#1F1B16", "stroke-width": 1.5 }, g);
-  el("rect", { x: cx - w * .32, y: cy - h * .27, width: w * .64, height: h * .53, fill: "none", stroke: "#CFC5B5", "stroke-width": 1 }, g);
+  el("rect", { x: cx - w / 2, y: cy - h / 2, width: w, height: h, fill: COLORS.bag, stroke: COLORS.bagLine, "stroke-width": 1.5 }, g);
+  el("rect", { x: cx - w * .32, y: cy - h * .27, width: w * .64, height: h * .53, fill: COLORS.bagWindow, stroke: COLORS.bagLine, "stroke-width": 1 }, g);
   if (label) svgText(g, cx, cy + h * .41, "かつおぶし", "svg-small");
   return g;
 }
