@@ -38,10 +38,10 @@ const COLORS = {
   bagWindow: "#E9DFCB",
   bagLine: "#7A6550",
   bagTop: "#8A6A4A",     // 袋の口（閉じる帯）
-  woodTop: "#B48A58",    // 削り器：刃のある台
-  woodBox: "#9C7446",    // 削り器：箱
-  woodGrain: "#7A5530",
-  woodLine: "#4A3018",
+  woodTop: "#7E5A38",    // 削り器：刃のある台（本枯節の茶色と分かれるよう、濃い木の色）
+  woodBox: "#6A4A2E",    // 削り器：箱
+  woodGrain: "#4E3420",
+  woodLine: "#2E1E10",
   aroma: "#E0A070",      // 香り（実際の色は css の --art-aroma）
   drop: "#8FA7B3",       // しずく（実際の色は css の --art-drop）
 };
@@ -58,10 +58,11 @@ const STAGES = [
   { name: "生",             body: "#C8473C", hl: "#D8675C", mottle: 0 },
   { name: "煮る",           body: "#B5735A", hl: "#C88A70", mottle: 0 },
   { name: "燻す",           body: "#3D2416", hl: "#6B4026", mottle: 1 },
-  { name: "カビ付け　一番", body: "#55463A", hl: "#6B5B4C", mottle: 1 },
-  { name: "カビ付け　二番", body: "#665A4C", hl: "#776A5B", mottle: 1 },
-  { name: "カビ付け　三番", body: "#73695B", hl: "#837A6B", mottle: 1 },
-  { name: "カビ付け　四番", body: "#7E776A", hl: "#958E80", mottle: 1 },
+  // カビ付け：荒節の黒っぽい茶色から、本枯節の写真のような、くすんだ黄土色の茶色へ近づく（2026/12/3 写真に合わせた）
+  { name: "カビ付け　一番", body: "#4E3B2B", hl: "#65503B", mottle: 1 },
+  { name: "カビ付け　二番", body: "#614E37", hl: "#786248", mottle: 1 },
+  { name: "カビ付け　三番", body: "#756248", hl: "#8B7658", mottle: 1 },
+  { name: "カビ付け　四番", body: "#877358", hl: "#9D8869", mottle: 1 },
 ];
 
 /* ---- 毎回同じ並びになる乱数 ---- */
@@ -75,7 +76,7 @@ const MOLD = [];
 while (MOLD.length < 72) {
   const t = .08 + rand() * .84, x = 145 + (718 - 145) * t, yAxis = 484 + (397 - 484) * t;
   const thick = 75 * Math.pow(Math.sin(Math.PI * t), .7);
-  MOLD.push([x, yAxis - thick * (.15 + rand() * .75), 2.5 + rand() * 4.5, rand() < .5 ? "#ECEBE3" : "#D8D6C9", .55 + rand() * .4]);
+  MOLD.push([x, yAxis - thick * (.15 + rand() * .75), 2.5 + rand() * 4.5, rand() < .5 ? "#E2D8C2" : "#CDBFA2", .5 + rand() * .4]);   // カビの粉：白すぎず、茶色になじむ色
 }
 
 /* ---- SVG を作る小さな道具 ---- */
@@ -247,7 +248,7 @@ function makePlane(parent, C) {
   const clipId = "clip-drawer-" + C;
   el("rect", { x: C - 372, y: 522, width: 744, height: 76 }, el("clipPath", { id: clipId }, kz));
   const inside = el("g", { "clip-path": `url(#${clipId})` }, kz);
-  el("rect", { x: C - 372, y: 522, width: 744, height: 76, fill: "#3A2614" }, inside);
+  el("rect", { x: C - 372, y: 522, width: 744, height: 76, fill: "#21150B" }, inside);
   el("rect", { x: C - 372, y: 522, width: 744, height: 10, fill: "#000", opacity: .35 }, inside);   // 奥の影
   const r = makeRandom(5);
   for (let i = 0; i < 30; i++) makeFlake(inside, C - 330 + r() * 660, 540 + r() * 22, r() * 360, .55 + r() * .25, i);
@@ -256,8 +257,8 @@ function makePlane(parent, C) {
   const dm = el("g", { filter: "url(#f-matte)" }, drawer);
   el("rect", { x: C - 380, y: 522, width: 760, height: 76, fill: COLORS.woodBox }, dm);
   el("path", { d: `M${C - 360},572 C${C - 160},566 ${C + 60},578 ${C + 360},570`, fill: "none", stroke: COLORS.woodGrain, "stroke-width": 2, opacity: .7 }, dm);
-  el("rect", { x: C - 380, y: 522, width: 760, height: 76, fill: "none", stroke: "#5E3F22", "stroke-width": 3 }, dm);
-  el("circle", { cx: C, cy: 560, r: 10, fill: "#5E3F22" }, drawer);
+  el("rect", { x: C - 380, y: 522, width: 760, height: 76, fill: "none", stroke: "#3A2716", "stroke-width": 3 }, dm);
+  el("circle", { cx: C, cy: 560, r: 10, fill: "#3A2716" }, drawer);
   kz.drawer = drawer;
   return kz;
 }
