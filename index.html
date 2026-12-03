@@ -13,22 +13,22 @@
 
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-theme="washi">
 
   <!-- ロゴ：印（仮：あとでSVGに差し替える）＋ 右の柱（いま読んでいる章名。スクロールで変わる） -->
   <header class="logo" aria-label="ページのロゴ">
     <span class="logo__mark" aria-hidden="true">節</span>
-    <span class="logo__text" aria-live="polite"><span class="logo__label">かつお節は、塊</span></span>
+    <span class="logo__text is-empty" aria-live="polite"><span class="logo__label"></span></span>
   </header>
 
   <main>
 
     <!-- ================= A ファーストビュー ================= -->
-    <section data-label="かつお節は、塊" id="fv" class="scene">
+    <section data-label="" id="fv" class="scene">
       <div class="title">
-        <!-- タイトル：筆文字SVG（頭そろえ） -->
+        <!-- タイトル：筆文字SVG（頭そろえ）を mask にして、テーマの色で塗る（css/style.css の .title__img） -->
         <h1 class="title__main" aria-label="パックと丸ごと、同じかつお節なのか">
-          <img class="title__img" src="asset/svg/title-b.svg" alt="">
+          <span class="title__img" aria-hidden="true"></span>
         </h1>
       </div>
       <svg class="art" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
