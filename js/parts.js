@@ -5,7 +5,8 @@
 
    質感の考え方（2026/12/3 決定：ツヤなし・ガサッとした和の手触り）
    - 色はプロトタイプ（seafood-proto/svg）と同じ、平らな塗り。光るグラデーションや縁の光は使わない
-   - 塊・袋・削り器：乾いた繊維のすじ・ざらつき・縁のゆらぎをフィルター（f-matte）でかける
+   - 塊：kan.svg の形。縁はまっすぐ（切り出したよう）。燻してからは写真のような色むら（f-mottle）
+   - 袋・削り器：乾いた繊維のすじ・ざらつき・縁のゆらぎをフィルター（f-matte）でかける
    - 削り節：数が多く動き続けるので、フィルターは使わず、繊維の模様（tex-fiber）を重ねて軽くする
    テーマで変わる色は css/style.css の --art-* にある
    ========================================================= */
@@ -14,10 +15,11 @@ const NS = "http://www.w3.org/2000/svg";
 
 /* ---- 形 ---- */
 const SHAPE = {
-  body: "M18,112 C30,82 90,52 200,42 C320,32 470,44 560,74 C590,84 604,96 600,108 C596,122 570,134 520,142 C420,156 260,162 140,156 C70,152 26,138 18,124Z",
-  highlight: "M40,104 C60,80 120,60 210,54 C330,46 470,56 555,82 C470,72 330,70 220,76 C130,82 70,94 40,104Z",
-  underside: "M24,124 C70,146 240,160 420,152 C500,148 560,138 596,114 C590,124 570,134 520,142 C420,156 260,162 140,156 C70,152 30,140 24,124Z",
-  grain: ["M60,118 C180,102 380,96 570,102", "M80,136 C220,130 400,128 545,126", "M120,86 C260,70 420,70 530,82", "M150,98 C300,88 420,90 500,96"],
+  // 塊：プロトタイプ seafood-proto/svg/kan.svg（左の塊）の形。両端がとがった、切り出したような形
+  // 座標は kan.svg のまま。BLOCK_NORM で横向き・幅600（0〜620 の枠の中央）にそろえる
+  body: "M718.72,397.37c-36.6-46.35-180.96-47.3-318.49-21.02-127.68,24.55-221.29,69.49-255.13,107.95,38.35,21.67,137.75,32.57,276.32,12.2C561.95,475.78,685.93,441.74,718.72,397.37Z",
+  highlight: "M688.71,388.44c-46.91-24.22-158.02-20.87-285.7,3.67-117.83,22.81-202.99,58.13-234.62,86.05,54.11-15.63,141.35-39.14,239.83-56.5C526.4,400.82,626.27,391.33,688.71,388.44Z",
+  grain: ["M668.44,400.14c-121.65,1.14-309.46,30.2-483.6,79.18", "M646.31,424.35c-123.86,11.69-300.78,44.91-439,67.25", "M595.68,390.63c-120.95,5.08-278.52,32.87-374.57,64.02"],
   // 削り節：[本体, めくれた縁, 繊維の線]
   flakes: [
     ["M0,18 C18,10 44,6 72,14 C70,22 71,28 68,34 C46,32 22,36 2,36 C4,30 1,24 0,18Z", "M0,18 C18,10 44,6 72,14 L71,19 C44,12 18,16 1,23Z", "M10,28 C28,24 46,22 62,24"],
@@ -44,15 +46,22 @@ const COLORS = {
   drop: "#8FA7B3",       // しずく（実際の色は css の --art-drop）
 };
 
-/* ---- 工程ごとの色（本体, 上の面） ---- */
+/* ---- 塊の形を横向きにそろえる変換（kan.svg の尾 (145,484) と頭 (718,397) を水平に） ---- */
+const BLOCK_NORM = (() => {
+  const ang = Math.atan2(397 - 484, 718 - 145) * 180 / Math.PI;
+  const s = 600 / Math.hypot(718 - 145, 397 - 484);
+  return `translate(10,107) scale(${s.toFixed(4)}) rotate(${(-ang).toFixed(3)}) translate(-145,-484)`;
+})();
+
+/* ---- 工程ごとの色（本体, 上の面）。mottle：色むら（燻してから出る） ---- */
 const STAGES = [
-  { name: "生",             body: "#C8473C", hl: "#D8675C" },
-  { name: "煮る",           body: "#B5735A", hl: "#C88A70" },
-  { name: "燻す",           body: "#3D2416", hl: "#6B4026" },
-  { name: "カビ付け　一番", body: "#55463A", hl: "#6B5B4C" },
-  { name: "カビ付け　二番", body: "#665A4C", hl: "#776A5B" },
-  { name: "カビ付け　三番", body: "#73695B", hl: "#837A6B" },
-  { name: "カビ付け　四番", body: "#7E776A", hl: "#958E80" },
+  { name: "生",             body: "#C8473C", hl: "#D8675C", mottle: 0 },
+  { name: "煮る",           body: "#B5735A", hl: "#C88A70", mottle: 0 },
+  { name: "燻す",           body: "#3D2416", hl: "#6B4026", mottle: 1 },
+  { name: "カビ付け　一番", body: "#55463A", hl: "#6B5B4C", mottle: 1 },
+  { name: "カビ付け　二番", body: "#665A4C", hl: "#776A5B", mottle: 1 },
+  { name: "カビ付け　三番", body: "#73695B", hl: "#837A6B", mottle: 1 },
+  { name: "カビ付け　四番", body: "#7E776A", hl: "#958E80", mottle: 1 },
 ];
 
 /* ---- 毎回同じ並びになる乱数 ---- */
@@ -61,13 +70,12 @@ function makeRandom(seed) {
 }
 const rand = makeRandom(2026);
 
-/* ---- カビの粒の位置（72個、4回分に分ける） ---- */
+/* ---- カビの粒の位置（72個、4回分に分ける。kan.svg の座標。はみ出しは塊の形で切る） ---- */
 const MOLD = [];
 while (MOLD.length < 72) {
-  const x = 45 + rand() * 530, t = (x - 18) / 586;
-  const top = 100 - 50 * Math.pow(Math.sin(Math.PI * t), .6);
-  const bot = 100 + 48 * Math.pow(Math.sin(Math.PI * t), .6);
-  MOLD.push([x, top + 8 + rand() * (bot - top - 14), 2 + rand() * 4, rand() < .5 ? "#ECE8DC" : "#D9D4C6", .6 + rand() * .35]);
+  const t = .08 + rand() * .84, x = 145 + (718 - 145) * t, yAxis = 484 + (397 - 484) * t;
+  const thick = 75 * Math.pow(Math.sin(Math.PI * t), .7);
+  MOLD.push([x, yAxis - thick * (.15 + rand() * .75), 2.5 + rand() * 4.5, rand() < .5 ? "#ECEBE3" : "#D8D6C9", .55 + rand() * .4]);
 }
 
 /* ---- SVG を作る小さな道具 ---- */
@@ -125,6 +133,20 @@ function makeFiberTexture() {
       <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="8" result="e"/>
       <feDisplacementMap in="m" in2="e" scale="5" xChannelSelector="R" yChannelSelector="G"/>
     </filter>`);
+  // 塊の色むら：写真のような赤茶と黒っぽいまだら。縁はゆらさない（切り出したようなまっすぐな線）
+  // 黒で塗った形にかけると、色むらだけが出る（重ねて使う）
+  defs.insertAdjacentHTML("beforeend", `
+    <filter id="f-mottle" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.1" numOctaves="3" seed="4" result="n1"/>
+      <feColorMatrix in="n1" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.66 0 0 0 0.345" result="dark"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.12" numOctaves="2" seed="13" result="n2"/>
+      <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.25  0 0 0 0 0.14  -0.768 0 0 0 0.384" result="warm"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2" result="n3"/>
+      <feColorMatrix in="n3" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.25 0 0 0 0.1375" result="fine"/>
+      <feMerge result="tex"><feMergeNode in="warm"/><feMergeNode in="dark"/><feMergeNode in="fine"/></feMerge>
+      <feComposite in="tex" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <clipPath id="clip-block"><path d="${SHAPE.body}"/></clipPath>`);
   // 削り節の繊維の模様
   const pat = el("pattern", { id: "tex-fiber", patternUnits: "userSpaceOnUse", width: 160, height: 160 }, defs);
   el("image", { href: makeFiberTexture(), width: 160, height: 160 }, pat);
@@ -139,28 +161,29 @@ function groundShadow(parent, cx, cy, rx, ry) {
 }
 
 /* ---- かつお節の塊：中心(cx,cy)、大きさ scale ----
-   戻り値 { outer, body, hl, molds[4] }。outer を GSAP で動かす
-   body / hl の fill は工程の色（GSAP で変える） */
+   戻り値 { outer, body, hl, mottle, molds[4] }。outer を GSAP で動かす
+   body / hl の fill は工程の色、mottle の opacity は色むら（どちらも GSAP で変える） */
 function makeBlock(parent, cx, cy, scale, stage = 0, withMold = false) {
   const outer = el("g", { "data-part": "block" }, parent);
   const g = el("g", { transform: `translate(${cx},${cy}) scale(${scale}) translate(-310,-100)` }, outer);
-  groundShadow(g, 310, 162, 285, 11);
-  const m = el("g", { filter: "url(#f-matte)" }, g);
-  const body = el("path", { d: SHAPE.body, fill: STAGES[stage].body }, m);
-  el("path", { d: SHAPE.underside, fill: "#000", opacity: .2 }, m);
-  const hl = el("path", { d: SHAPE.highlight, fill: STAGES[stage].hl }, m);
+  groundShadow(g, 310, 150, 290, 9);
+  const k = el("g", { transform: BLOCK_NORM }, g);
+  const body = el("path", { d: SHAPE.body, fill: STAGES[stage].body }, k);
+  const hl = el("path", { d: SHAPE.highlight, fill: STAGES[stage].hl }, k);
+  const mottle = el("path", { d: SHAPE.body, fill: "#000", filter: "url(#f-mottle)", opacity: STAGES[stage].mottle }, k);
   // 木目のすじ（どの工程の色の上でも見える、明るい線）
-  const gr = el("g", { fill: "none", stroke: "#E9B98F", "stroke-opacity": .35, "stroke-width": 2 / scale, "stroke-linecap": "round" }, m);
+  const gr = el("g", { fill: "none", stroke: "#E9B98F", "stroke-opacity": .35, "stroke-width": 2 / scale, "stroke-linecap": "round" }, k);
   SHAPE.grain.forEach(d => el("path", { d }, gr));
   const molds = [];
   if (withMold) {
+    const mk = el("g", { "clip-path": "url(#clip-block)" }, k);
     for (let i = 0; i < 4; i++) {
-      const mg = el("g", { opacity: 0 }, m);
+      const mg = el("g", { opacity: 0 }, mk);
       MOLD.slice(i * 18, i * 18 + 18).forEach(([x, y, r, c, op]) => el("circle", { cx: x, cy: y, r, fill: c, opacity: op }, mg));
       molds.push(mg);
     }
   }
-  return { outer, body, hl, molds };
+  return { outer, body, hl, mottle, molds };
 }
 
 /* ---- 削り節：1枚 ----

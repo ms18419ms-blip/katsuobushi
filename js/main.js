@@ -46,7 +46,7 @@ function initFv() {
   const blur = el("filter", { id: "fv-blur", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
   el("feGaussianBlur", { stdDeviation: 4 }, blur);
 
-  const block = makeBlock(svg, CX, CY, narrow ? .5 : .8, 2);
+  const block = makeBlock(svg, CX, CY, narrow ? .56 : 1, 2);
   gsap.set(block.outer, { opacity: 0, scale: .6, svgOrigin: `${CX} ${CY}` });
 
   const flakes = [];
@@ -64,7 +64,7 @@ function initFv() {
   const tl = pinTimeline("#fv", 1800);
   tl.to("#fv .scroll-hint", { opacity: 0, duration: .2 }, 0);
   flakes.forEach((f, i) => {
-    tl.to(f, { x: CX - (narrow ? 130 : 220) + rand() * (narrow ? 260 : 440), y: CY - 30 + rand() * 60, scale: .4, duration: 1.4, ease: "power2.in" }, i * .01)
+    tl.to(f, { x: CX - (narrow ? 160 : 270) + rand() * (narrow ? 320 : 540), y: CY - 30 + rand() * 60, scale: .4, duration: 1.4, ease: "power2.in" }, i * .01)
       .to(f, { opacity: 0, duration: .3 }, 1.2 + i * .01);
   });
   tl.to(block.outer, { opacity: 1, scale: 1, duration: .6 }, 1.25)
@@ -78,9 +78,11 @@ function initFv() {
 function initQuestion() {
   const svg = document.querySelector("#question .art");
   const Y = 400;
-  const L = makeBlock(svg, 470, Y, .55, 2);
-  const R = makeBlock(svg, 810, Y, .55, 2);
-  gsap.set(R.outer.firstChild, { attr: { transform: `translate(810,${Y}) scale(-.55,.55) translate(-310,-100)` } }); // 右は左右反転
+  // 大きさ .7。とがった先どうしが画面の中央（x=640）で当たる位置
+  const QS = .7, QL = 640 - 300 * QS, QR = 640 + 300 * QS;
+  const L = makeBlock(svg, QL, Y, QS, 2);
+  const R = makeBlock(svg, QR, Y, QS, 2);
+  gsap.set(R.outer.firstChild, { attr: { transform: `translate(${QR},${Y}) scale(${-QS},${QS}) translate(-310,-100)` } }); // 右は左右反転
   const burst = el("g", { class: "art-gold", stroke: "#D0703C", "stroke-width": 3, "stroke-linecap": "round", opacity: 0 }, svg);
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
@@ -93,8 +95,9 @@ function initQuestion() {
     // ぶつかる
     .fromTo(burst, { opacity: 0, scale: .5, svgOrigin: `640 ${Y}` }, { opacity: 1, scale: 1.2, duration: .25, ease: "power2.out" }, 1)
     .fromTo(".q__kan", { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .25, ease: "back.out(3)" }, 1)
-    .to(L.outer, { x: -40, duration: .3, ease: "power2.out" }, 1)
-    .to(R.outer, { x: 40, duration: .3, ease: "power2.out" }, 1)
+    // ぶつかって、ゆっくり跳ね返る
+    .to(L.outer, { x: -40, duration: .75, ease: "power2.out" }, 1)
+    .to(R.outer, { x: 40, duration: .75, ease: "power2.out" }, 1)
     .to(burst, { opacity: 0, duration: .3 }, 1.35)
     // 問い
     .to("#question .q__text span", { opacity: 1, duration: .4, stagger: .4 }, 1.6)
@@ -109,9 +112,9 @@ function initExplain1() {
   const S = "#explain-1";
   const svg = document.querySelector(`${S} .art`);
   // 絵は画面の上下まん中寄りに置く（上に寄ると下半分が空くため）
-  const LX = 360, RX = 920, Y = 370, SC = .62;
+  const LX = 360, RX = 920, Y = 370, SC = .82;
   // スマホ：左右の絵の部分だけを大きく映す
-  if (window.innerWidth < 700) svg.setAttribute("viewBox", "150 150 980 520");
+  if (window.innerWidth < 700) svg.setAttribute("viewBox", "90 140 1100 540");
 
   const nameL = svgText(svg, LX, 190, "生", "svg-name"), nameR = svgText(svg, RX, 190, "生", "svg-name");
   const subL = svgText(svg, LX, 225, "", "svg-sub"), subR = svgText(svg, RX, 225, "", "svg-sub");
@@ -119,15 +122,15 @@ function initExplain1() {
   const R = makeBlock(svg, RX, Y, SC, 0, true);
 
   // パックの袋（塊と同じ高さ）
-  const bag = makeBag(svg, LX, Y, 220, 150);
-  el("path", { d: `M${LX - 110},${Y - 75} ` + "l11,-10 l11,10 ".repeat(10), fill: "none", stroke: COLORS.bagLine, "stroke-width": 1.5 }, bag);
-  const seal = el("rect", { x: LX - 110, y: Y - 87, width: 220, height: 14, fill: COLORS.bagTop }, svg);
+  const bag = makeBag(svg, LX, Y, 260, 176);
+  el("path", { d: `M${LX - 130},${Y - 88} ` + "l13,-10 l13,10 ".repeat(10), fill: "none", stroke: COLORS.bagLine, "stroke-width": 1.5 }, bag);
+  const seal = el("rect", { x: LX - 130, y: Y - 100, width: 260, height: 14, fill: COLORS.bagTop }, svg);
   gsap.set([bag, seal], { opacity: 0 });
   // 削り節（塊がほどけて、袋へ集まる）
   const flakeLayer = el("g", {}, svg), flakes = [];
   for (let i = 0; i < 16; i++) {
-    const f = makeFlake(flakeLayer, 0, 0, rand() * 360, .45 + rand() * .2, i);
-    gsap.set(f, { x: LX - 170 + i * 22, y: Y - 10 + (i % 3) * 10, opacity: 0 });
+    const f = makeFlake(flakeLayer, 0, 0, rand() * 360, .5 + rand() * .22, i);
+    gsap.set(f, { x: LX - 200 + i * 26, y: Y - 10 + (i % 3) * 10, opacity: 0 });
     flakes.push(f);
   }
   // 水のしずく
@@ -139,7 +142,7 @@ function initExplain1() {
   function drops(cx, n, at) {
     for (let k = 0; k < n; k++) {
       const d = el("path", { d: SHAPE.drop, class: "art-drop", fill: COLORS.drop, opacity: 0 }, dropLayer);
-      const x = cx + (rand() - .5) * 340, y0 = Y - 20 + (rand() - .5) * 20;
+      const x = cx + (rand() - .5) * 420, y0 = Y - 20 + (rand() - .5) * 20;
       gsap.set(d, { x, y: y0, scale: .8 + rand() * .6 });
       tl.to(d, { opacity: .85, duration: .15 }, `${at}+=${k * .06}`)
         .to(d, { y: y0 - 90 - rand() * 60, x: `+=${(rand() - .5) * 40}`, duration: .9, ease: "power1.out" }, `${at}+=${k * .06}`)
@@ -152,10 +155,11 @@ function initExplain1() {
   tl.to({}, { duration: .5 });
   for (let i = 1; i <= 2; i++) {
     mark({ l: i, r: i });
-    const sc = [1, .93, .84][i];
+    const sc = [1, .95, .9][i];   // 水分が抜けて少し縮む（縮みすぎないように）
     tl.addLabel("s" + i)
       .to([L.body, R.body], { attr: { fill: STAGES[i].body } })
       .to([L.hl, R.hl], { attr: { fill: STAGES[i].hl } }, "<")
+      .to([L.mottle, R.mottle], { attr: { opacity: STAGES[i].mottle } }, "<")   // 燻すと色むらが出る
       .to(L.outer, { scale: sc, svgOrigin: `${LX} ${Y}` }, "<")
       .to(R.outer, { scale: sc, svgOrigin: `${RX} ${Y}` }, "<");
     if (i === 2) { drops(LX, 9, "s2"); drops(RX, 9, "s2"); }
@@ -170,12 +174,12 @@ function initExplain1() {
     .to(R.body, { attr: { fill: STAGES[3].body }, duration: 2.4 }, "split")
     .to(R.hl, { attr: { fill: STAGES[3].hl }, duration: 2.4 }, "split")
     .to(R.molds[0], { opacity: 1, duration: 2.4 }, "split")
-    .to(R.outer, { scale: .79, svgOrigin: `${RX} ${Y}`, duration: 2.4 }, "split");
+    .to(R.outer, { scale: .88, svgOrigin: `${RX} ${Y}`, duration: 2.4 }, "split");
   flakes.forEach((f, i) => {
     tl.to(f, { opacity: 1, duration: .25 }, `split+=${.1 + i * .03}`)
       .to(f, { x: `+=${(rand() - .5) * 120}`, y: `-=${40 + rand() * 70}`, rotation: "+=90", duration: .6, ease: "power1.out" }, `split+=${.35 + i * .02}`)
       // 袋の窓の中に収める（下の「かつおぶし」の文字にかからない高さ）
-      .to(f, { x: LX - 50 + (i % 6) * 20, y: Y - 24 + Math.floor(i / 6) * 15 + (i % 3) * 3, rotation: "+=60", duration: .6, ease: "power2.in" }, `split+=${1.1 + i * .015}`);
+      .to(f, { x: LX - 60 + (i % 6) * 24, y: Y - 28 + Math.floor(i / 6) * 17 + (i % 3) * 3, rotation: "+=60", duration: .6, ease: "power2.in" }, `split+=${1.1 + i * .015}`);
   });
   tl.to(L.outer, { opacity: 0, duration: .5 }, "split+=.2")
     .to(bag, { opacity: 1, duration: .4 }, "split+=1.5")
@@ -193,7 +197,7 @@ function initExplain1() {
     tl.to(R.body, { attr: { fill: STAGES[i].body }, duration: 1.2 })
       .to(R.hl, { attr: { fill: STAGES[i].hl }, duration: 1.2 }, "<")
       .to(R.molds[i - 3], { opacity: 1, duration: 1.2 }, "<")
-      .to(R.outer, { scale: [0, 0, 0, 0, .75, .72, .69][i], svgOrigin: `${RX} ${Y}`, duration: 1.2 }, "<");
+      .to(R.outer, { scale: [0, 0, 0, 0, .86, .84, .82][i], svgOrigin: `${RX} ${Y}`, duration: 1.2 }, "<");
   }
   mark({ l: "pack", r: "done" });
   const end = cap(S, "end");
@@ -247,7 +251,7 @@ function initExplain2() {
   for (let i = 0; i < 40; i++) puffs.push(el("circle", { r: 14 + rand() * 24, fill: "url(#g-aroma)", opacity: 0 }, aroma));
   gsap.set([P, W], { opacity: 0 });
 
-  const tl = pinTimeline(S, 5000);
+  const tl = pinTimeline(S, 5600);   // 切り替えをゆっくりにした分、スクロール量を増やす
   const pk = cap(S, "pack");
   // パック
   tl.fromTo(P, { opacity: 0, y: 40 }, { opacity: 1, y: 0 })
@@ -255,8 +259,9 @@ function initExplain2() {
     .from(pk.querySelectorAll("p"), { opacity: 0, y: 10, duration: .5, stagger: .5 })
     .to({}, { duration: 1 })
     // 切り替え：パックが左へはけて、丸ごとが右から入る
-    .to([P, pk], { opacity: 0, x: -200, duration: .8 })
-    .fromTo(W, { opacity: 0, x: 200 }, { opacity: 1, x: 0, duration: .8 })
+    // 切り替えはゆっくり（スクロールを多めに使う）。パックが出きる前から丸ごとが入りはじめる
+    .to([P, pk], { opacity: 0, x: -260, duration: 1.6, ease: "power1.inOut" })
+    .fromTo(W, { opacity: 0, x: 260 }, { opacity: 1, x: 0, duration: 1.6, ease: "power1.inOut" }, "-=.7")
     .to(cap(S, "whole"), { opacity: 1, duration: .5 })
     .to({}, { duration: .8 })
     .to(cap(S, "whole"), { opacity: 0, duration: .4 });
