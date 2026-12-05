@@ -126,13 +126,16 @@ function initExplain1() {
   el("path", { d: `M${LX - 130},${Y - 88} ` + "l13,-10 l13,10 ".repeat(10), fill: "none", stroke: COLORS.bagLine, "stroke-width": 1.5 }, bag);
   const seal = el("rect", { x: LX - 130, y: Y - 100, width: 260, height: 14, fill: COLORS.bagTop }, svg);
   gsap.set([bag, seal], { opacity: 0 });
-  // 削り節（塊がほどけて、袋へ集まる）
+  // 削り節（塊がほどけて、袋の口へ飛んでいく）
   const flakeLayer = el("g", {}, svg), flakes = [];
   for (let i = 0; i < 16; i++) {
     const f = makeFlake(flakeLayer, 0, 0, rand() * 360, .5 + rand() * .22, i);
     gsap.set(f, { x: LX - 200 + i * 26, y: Y - 10 + (i % 3) * 10, opacity: 0 });
     flakes.push(f);
   }
+  // 袋の中の削り節（窓の形で切り抜いてあるので、袋の中に収まって見える。文字にはかからない）
+  const fill = packFlakes(bag, 7, 5, .48);
+  fill.forEach(f => gsap.set(f, { y: "-=" + bag.win.h }));   // はじめは窓の上（見えない）にいて、落ちてくる
   // 水のしずく
   const dropLayer = el("g", {}, svg);
 
@@ -178,11 +181,14 @@ function initExplain1() {
   flakes.forEach((f, i) => {
     tl.to(f, { opacity: 1, duration: .25 }, `split+=${.1 + i * .03}`)
       .to(f, { x: `+=${(rand() - .5) * 120}`, y: `-=${40 + rand() * 70}`, rotation: "+=90", duration: .6, ease: "power1.out" }, `split+=${.35 + i * .02}`)
-      // 袋の窓の中に収める（下の「かつおぶし」の文字にかからない高さ）
-      .to(f, { x: LX - 60 + (i % 6) * 24, y: Y - 28 + Math.floor(i / 6) * 17 + (i % 3) * 3, rotation: "+=60", duration: .6, ease: "power2.in" }, `split+=${1.1 + i * .015}`);
+      // 袋の口へ飛びこんで、見えなくなる
+      .to(f, { x: LX - 90 + (i % 8) * 26, y: Y - 92, rotation: "+=60", duration: .5, ease: "power2.in" }, `split+=${1.1 + i * .015}`)
+      .to(f, { opacity: 0, duration: .1 }, `split+=${1.5 + i * .015}`);
   });
+  // 袋の中：口から入った削り節が、窓の中に落ちてたまる
+  fill.forEach((f, i) => tl.to(f, { y: "+=" + bag.win.h, duration: .5, ease: "power2.in" }, `split+=${1.45 + (i % 12) * .03}`));
   tl.to(L.outer, { opacity: 0, duration: .5 }, "split+=.2")
-    .to(bag, { opacity: 1, duration: .4 }, "split+=1.5")
+    .to(bag, { opacity: 1, duration: .4 }, "split+=.9")
     .to(seal, { opacity: 1, duration: .3 }, "split+=2.0")
     .to(cap(S, "shave"), { opacity: 0, duration: .3 }, "split+=2.1")
     .to(cap(S, "mold"), { opacity: 1, duration: .3 }, "split+=2.4");
@@ -231,9 +237,9 @@ function initExplain2() {
 
   // パック（大きく）
   const P = el("g", {}, svg);
-  makeBag(P, C, 305, 460, 330);
+  const pack = makeBag(P, C, 305, 460, 330);
   el("rect", { x: C - 230, y: 128, width: 460, height: 22, fill: COLORS.bagTop }, P);
-  for (let i = 0; i < 21; i++) makeFlake(P, C - 120 + (i % 7) * 40 + rand() * 8, 240 + Math.floor(i / 7) * 55 + rand() * 8, rand() * 360, .6 + rand() * .15, i);
+  packFlakes(pack, 10, 7, .78);   // 袋の窓いっぱいに詰める（文字にはかからない）
 
   // 丸ごと（大きく）：本枯節 ＋ 削り器
   const W = el("g", {}, svg);
