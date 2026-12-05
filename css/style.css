@@ -122,7 +122,8 @@ em { font-style: normal; color: var(--color-accent); }
 /* SVGの中の文字 */
 .svg-name { font-family: var(--font-mincho); font-size: 30px; fill: var(--color-ink); letter-spacing: .12em; }
 .svg-sub  { font-family: var(--font-sans); font-size: 14px; fill: var(--color-sub); letter-spacing: .06em; }
-.svg-small { font-family: var(--font-sans); font-size: 15px; fill: #3F3529; letter-spacing: .08em; }
+/* 袋の「かつおぶし」：手書き風でやわらかく（武骨な塊と対比。パックは身近でカジュアルな印象に） */
+.svg-small { font-family: "Klee One", var(--font-sans); font-weight: 600; font-size: 15px; fill: #3F3529; letter-spacing: .1em; }
 
 /* ---------- イラストの色（テーマで切り替わる。形は js/parts.js） ---------- */
 .art-shadow { fill: var(--art-shadow); opacity: var(--art-shadow-op); }
