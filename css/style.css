@@ -35,8 +35,9 @@ body[data-theme="washi"] {
   --art-bag: #CDB892;       /* 袋：クラフト紙 */
   --art-bag-window: #E9DFCB;
   --art-drop: #5F8AA3;      /* 水のしずく */
-  --art-aroma: #C98A4E;     /* 香り */
+  --art-aroma: #D3C3A5;     /* 香り：薄いベージュの塗り。薄さは js 側の opacity で出す */
   --art-near-op: .22;       /* ファーストビュー手前のぼかした削り節（和紙ではシミに見えないよう薄く） */
+  --art-near2-op: .45;      /* その1段奥（少しぼかした削り節） */
 }
 
 /* ---------- 黒テーマ（比較用。明度差を上げて残す） ---------- */
@@ -57,8 +58,9 @@ body[data-theme="dark"] {
   --art-bag: #C9BA9C;
   --art-bag-window: #E2D6BE;
   --art-drop: #9DB6C2;
-  --art-aroma: #E0A070;
+  --art-aroma: #EDE6D8;
   --art-near-op: .45;
+  --art-near2-op: .65;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -116,6 +118,8 @@ em { font-style: normal; color: var(--color-accent); }
 .caption--stack p + p { margin-top: .4em; }
 /* 解説①の最後の3行：絵（袋・塊）と間をあける */
 #explain-1 [data-cap="end"] { bottom: 14vh; }
+/* 解説②の香りの字幕：立ちのぼる香りとかぶらないよう、少し上へ */
+#explain-2 [data-cap="aroma"] { top: 5.5vh; }
 .caption .big, .caption.big { font-size: clamp(20px, 2.6vw, 36px); letter-spacing: .08em; }
 .caption .small { font-family: var(--font-sans); font-size: clamp(12px, 1.1vw, 15px); color: var(--color-sub); letter-spacing: .05em; }
 
@@ -131,7 +135,8 @@ em { font-style: normal; color: var(--color-accent); }
 .art-bag-window { fill: var(--art-bag-window); }
 .art-drop { fill: var(--art-drop); }
 .art-near { opacity: var(--art-near-op); }
-.st-aroma { stop-color: var(--art-aroma); }
+.art-near2 { opacity: var(--art-near2-op); }
+.art-aroma { fill: var(--art-aroma); }
 .art-gold { stroke: var(--color-gold); }
 
 /* ---------- A ファーストビュー ---------- */
@@ -172,6 +177,10 @@ em { font-style: normal; color: var(--color-accent); }
 }
 .chapter__num { font-size: 13px; letter-spacing: .4em; color: var(--color-accent); }
 .chapter__title { font-family: var(--font-mincho); font-weight: 400; font-size: clamp(26px, 3.4vw, 46px); letter-spacing: .1em; }
+/* 明朝の見出し・字幕：句読点（、。）や かっこ の前後の空きを詰める（palt）。字間は letter-spacing でそろえる */
+.chapter__title, .caption, .q__text, .ending__line, .fv__cap { font-feature-settings: "palt"; }
+/* Zen Old Mincho は palt が効かないので、章タイトルの「、」は右半分の空きを手で詰める */
+.chapter__title .punc { margin-right: -.3em; }
 
 /* ---------- C 締め ---------- */
 #ending { display: flex; align-items: center; justify-content: center; }

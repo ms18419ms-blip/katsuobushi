@@ -41,25 +41,42 @@ function initFv() {
     svg.setAttribute("viewBox", "170 0 700 800");
     svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
   }
-  // 手前の大きい削り節をぼかす（奥行き）
+  // 奥行きは5段階：奥ほど小さく・薄く・少しぼけて・ゆっくり。手前ほど大きく・強くぼけて・大きく揺れる
+  // （奥 → 手前の順に描くので、重なりも奥行きどおりになる）
+  const DEPTH = [
+    { n: .22, size: [.28, .4],  blur: 1.2, op: .5,  sway: .5 },   // いちばん奥
+    { n: .24, size: [.45, .62], blur: .5,  op: .78, sway: .75 },
+    { n: .32, size: [.7, 1],    blur: 0,   op: 1,   sway: 1 },     // ピントが合っている面
+    { n: .14, size: [1.3, 1.65], blur: 2.2, cls: "art-near2", sway: 1.4 },
+    { n: .08, size: [2, 2.6],   blur: 4.5, cls: "art-near",  sway: 1.8 },  // いちばん手前
+  ];
   const defs = el("defs", {}, svg);
-  const blur = el("filter", { id: "fv-blur", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
-  el("feGaussianBlur", { stdDeviation: 4 }, blur);
+  DEPTH.forEach((d, k) => {
+    if (!d.blur) return;
+    const f = el("filter", { id: `fv-blur${k}`, x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+    el("feGaussianBlur", { stdDeviation: d.blur }, f);
+  });
 
   const block = makeBlock(svg, CX, CY, narrow ? .56 : 1, 2);
   gsap.set(block.outer, { opacity: 0, scale: .6, svgOrigin: `${CX} ${CY}` });
 
-  const flakes = [];
-  for (let i = 0; i < (narrow ? 40 : 72); i++) {
-    const near = i % 10 === 0;               // 10枚に1枚は手前の大きい削り節
-    const move = el("g", near ? { filter: "url(#fv-blur)", opacity: .45, class: "art-near" } : {}, svg);  // スクロールで動かす
-    const float = el("g", {}, move);         // ふわふわ漂う
-    makeFlake(float, 0, 0, rand() * 360, near ? 1.8 + rand() * .8 : .55 + rand() * .6, i);
-    const x = X0 + rand() * (X1 - X0), y = 80 + rand() * 690;
-    gsap.set(move, { x, y });
-    gsap.to(float, { y: "+=" + (8 + rand() * 14), rotation: (rand() - .5) * 30, duration: 2 + rand() * 2, repeat: -1, yoyo: true, ease: "sine.inOut", delay: rand() * 2 });
-    flakes.push(move);
-  }
+  const flakes = [], total = narrow ? 44 : 80;
+  let idx = 0;
+  DEPTH.forEach((d, k) => {
+    const count = Math.round(total * d.n);
+    for (let c = 0; c < count; c++, idx++) {
+      const attrs = {};
+      if (d.blur) attrs.filter = `url(#fv-blur${k})`;
+      if (d.cls) attrs.class = d.cls; else if (d.op < 1) attrs.opacity = d.op;
+      const move = el("g", attrs, svg);        // スクロールで動かす
+      const float = el("g", {}, move);         // ふわふわ漂う
+      makeFlake(float, 0, 0, rand() * 360, d.size[0] + rand() * (d.size[1] - d.size[0]), idx);
+      const x = X0 + rand() * (X1 - X0), y = 80 + rand() * 690;
+      gsap.set(move, { x, y });
+      gsap.to(float, { y: "+=" + (8 + rand() * 14) * d.sway, rotation: (rand() - .5) * 30, duration: (2 + rand() * 2) / Math.sqrt(d.sway), repeat: -1, yoyo: true, ease: "sine.inOut", delay: rand() * 2 });
+      flakes.push(move);
+    }
+  });
 
   const tl = pinTimeline("#fv", 1800);
   tl.to("#fv .scroll-hint", { opacity: 0, duration: .2 }, 0);
@@ -78,26 +95,35 @@ function initFv() {
 function initQuestion() {
   const svg = document.querySelector("#question .art");
   const Y = 400;
-  // 大きさ .7。とがった先どうしが画面の中央（x=640）で当たる位置
-  const QS = .7, QL = 640 - 300 * QS, QR = 640 + 300 * QS;
+  // 大きさ .7。最初のプロトタイプと同じく、斜めに傾いた2本が回りこんで、とがった先どうしで当たる
+  const QS = .7, D = 300 * QS, QL = 640 - D, QR = 640 + D;
+  const HIT = 12;                                   // 当たる瞬間の傾き（度）。先が少し上がった「∧」の形で当たる
+  const rad = HIT * Math.PI / 180;
+  const hitX = D * (1 - Math.cos(rad));             // 傾いた分だけ寄せて、先どうしを中央で合わせる
+  const hitY = Y - D * Math.sin(rad);               // 先が当たる高さ
   const L = makeBlock(svg, QL, Y, QS, 2);
   const R = makeBlock(svg, QR, Y, QS, 2);
   gsap.set(R.outer.firstChild, { attr: { transform: `translate(${QR},${Y}) scale(${-QS},${QS}) translate(-310,-100)` } }); // 右は左右反転
+  gsap.set(L.outer, { svgOrigin: `${QL} ${Y}` });  // それぞれ自分の真ん中を軸に回る
+  gsap.set(R.outer, { svgOrigin: `${QR} ${Y}` });
+  // 火花の線（Illustrator 用の書き出し：design/illust/07_hibana.svg）
   const burst = el("g", { class: "art-gold", stroke: "#D0703C", "stroke-width": 3, "stroke-linecap": "round", opacity: 0 }, svg);
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
-    el("line", { x1: 640 + Math.cos(a) * 60, y1: Y + Math.sin(a) * 60, x2: 640 + Math.cos(a) * 120, y2: Y + Math.sin(a) * 120 }, burst);
+    el("line", { x1: 640 + Math.cos(a) * 60, y1: hitY + Math.sin(a) * 60, x2: 640 + Math.cos(a) * 120, y2: hitY + Math.sin(a) * 120 }, burst);
   }
 
   const tl = pinTimeline("#question", 1800);
-  tl.fromTo(L.outer, { x: -900 }, { x: 0, duration: 1, ease: "power2.in" }, 0)
-    .fromTo(R.outer, { x: 900 }, { x: 0, duration: 1, ease: "power2.in" }, 0)
-    // ぶつかる
-    .fromTo(burst, { opacity: 0, scale: .5, svgOrigin: `640 ${Y}` }, { opacity: 1, scale: 1.2, duration: .25, ease: "power2.out" }, 1)
+  // 大きく傾いた状態で外から入り、回りながら起き上がって、先どうしがぶつかる
+  tl.fromTo(L.outer, { x: -900, rotation: -35 }, { x: hitX, rotation: -HIT, duration: 1, ease: "power2.in" }, 0)
+    .fromTo(R.outer, { x: 900, rotation: 35 }, { x: -hitX, rotation: HIT, duration: 1, ease: "power2.in" }, 0)
+    // ぶつかる：火花・「カンッ」・画面が小さく揺れる
+    .fromTo(burst, { opacity: 0, scale: .5, svgOrigin: `640 ${hitY}` }, { opacity: 1, scale: 1.2, duration: .25, ease: "power2.out" }, 1)
     .fromTo(".q__kan", { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .25, ease: "back.out(3)" }, 1)
-    // ぶつかって、ゆっくり跳ね返る
-    .to(L.outer, { x: -40, duration: .75, ease: "power2.out" }, 1)
-    .to(R.outer, { x: 40, duration: .75, ease: "power2.out" }, 1)
+    .to(svg, { keyframes: { x: [10, -8, 6, -4, 2, 0] }, duration: .3 }, 1)
+    // 当たった勢いで、さらに傾きながら、ゆっくり跳ね返る
+    .to(L.outer, { x: -40, rotation: -20, duration: .75, ease: "power2.out" }, 1)
+    .to(R.outer, { x: 40, rotation: 20, duration: .75, ease: "power2.out" }, 1)
     .to(burst, { opacity: 0, duration: .3 }, 1.35)
     // 問い
     .to("#question .q__text span", { opacity: 1, duration: .4, stagger: .4 }, 1.6)
@@ -116,15 +142,26 @@ function initExplain1() {
   // スマホ：左右の絵の部分だけを大きく映す
   if (window.innerWidth < 700) svg.setAttribute("viewBox", "90 140 1100 540");
 
+  // 左だけ・右だけの字幕を、上の工程名（LX / RX）の真下にそろえる。
+  // 絵は画面の縦横比で左右の位置が変わるので、css の % ではなく、絵の座標から計算する（スマホは css のまま中央）
+  function alignSideCaps() {
+    const sideCaps = [[cap(S, "shave"), LX], [cap(S, "mold"), RX]];
+    if (window.innerWidth < 700) { sideCaps.forEach(([c]) => c.style.left = ""); return; }
+    const m = svg.getScreenCTM(), left = svg.closest("section").getBoundingClientRect().left;
+    sideCaps.forEach(([c, x]) => c.style.left = (m.a * x + m.e - left) + "px");
+  }
+  alignSideCaps();
+  ScrollTrigger.addEventListener("refresh", alignSideCaps);
+
   const nameL = svgText(svg, LX, 190, "生", "svg-name"), nameR = svgText(svg, RX, 190, "生", "svg-name");
   const subL = svgText(svg, LX, 225, "", "svg-sub"), subR = svgText(svg, RX, 225, "", "svg-sub");
   const L = makeBlock(svg, LX, Y, SC, 0, false);
   const R = makeBlock(svg, RX, Y, SC, 0, true);
 
   // パックの袋（塊と同じ高さ）
+  // 袋・ギザギザの口・口の帯は design/illust/03_fukuro.svg のまま。帯（seal）は最後に閉じるときに出す
   const bag = makeBag(svg, LX, Y, 260, 176);
-  el("path", { d: `M${LX - 130},${Y - 88} ` + "l13,-10 l13,10 ".repeat(10), fill: "none", stroke: COLORS.bagLine, "stroke-width": 1.5 }, bag);
-  const seal = el("rect", { x: LX - 130, y: Y - 100, width: 260, height: 14, fill: COLORS.bagTop }, svg);
+  const seal = bag.band;
   gsap.set([bag, seal], { opacity: 0 });
   // 削り節（塊がほどけて、袋の口へ飛んでいく）
   const flakeLayer = el("g", {}, svg), flakes = [];
@@ -144,9 +181,11 @@ function initExplain1() {
   const mark = label => marks.push([tl.duration(), label]);
   function drops(cx, n, at) {
     for (let k = 0; k < n; k++) {
-      const d = el("path", { d: SHAPE.drop, class: "art-drop", fill: COLORS.drop, opacity: 0 }, dropLayer);
+      const d = el("g", { opacity: 0 }, dropLayer);
+      el("path", { d: SHAPE.drop, class: "art-drop", fill: COLORS.drop, filter: "url(#f-matte)" }, d);
+      el("path", { d: SHAPE.dropHl, fill: "#F4F1EA", opacity: .9 }, d);
       const x = cx + (rand() - .5) * 420, y0 = Y - 20 + (rand() - .5) * 20;
-      gsap.set(d, { x, y: y0, scale: .8 + rand() * .6 });
+      gsap.set(d, { x, y: y0, scale: (.8 + rand() * .6) * .7, rotation: (rand() - .5) * 24 });   // 形が大きくなった分 .7 倍
       tl.to(d, { opacity: .85, duration: .15 }, `${at}+=${k * .06}`)
         .to(d, { y: y0 - 90 - rand() * 60, x: `+=${(rand() - .5) * 40}`, duration: .9, ease: "power1.out" }, `${at}+=${k * .06}`)
         .to(d, { opacity: 0, duration: .35 }, `${at}+=${k * .06 + .6}`);
@@ -237,14 +276,13 @@ function initExplain2() {
 
   // パック（大きく）
   const P = el("g", {}, svg);
-  const pack = makeBag(P, C, 305, 460, 330);
-  el("rect", { x: C - 230, y: 128, width: 460, height: 22, fill: COLORS.bagTop }, P);
+  const pack = makeBag(P, C, 305, 460, 330);   // 口の帯まで design/illust/03_fukuro.svg のまま
   packFlakes(pack, 10, 7, .78);   // 袋の窓いっぱいに詰める（文字にはかからない）
 
   // 丸ごと（大きく）：本枯節 ＋ 削り器
   const W = el("g", {}, svg);
   const plane = makePlane(W, C);
-  const B = makeBlock(W, C, 300, 1.35, 6, true);
+  const B = makeBlock(W, C, 286, 1.35, 6, true);   // 塊の下の縁が、台の上（y=372）にちょうど乗る高さ
   B.molds.forEach(m => m.setAttribute("opacity", 1));
 
   const flakeLayer = el("g", {}, svg), flakes = [];
@@ -253,8 +291,16 @@ function initExplain2() {
     gsap.set(f, { x: C + 40, y: 378, opacity: 0 });
     flakes.push(f);
   }
-  const aroma = el("g", {}, svg), puffs = [];
-  for (let i = 0; i < 40; i++) puffs.push(el("circle", { r: 14 + rand() * 24, fill: "url(#g-aroma)", opacity: 0 }, aroma));
+  // 香り：1回削るごとに、3つ（同じ向き・真ん中が大きい）が塊から立ちのぼる
+  // 根元は塊の上面のカーブに合わせる。字幕にかからない大きさ
+  const AROMA_AT = [[-90, 216, .21], [0, 210, .28], [90, 216, .19]];
+  const aromaLayer = el("g", {}, svg), aromas = [];
+  for (let s = 0; s < 4; s++) {
+    AROMA_AT.forEach(([dx, y, sc]) => {
+      const x = C + dx + (rand() - .5) * 24;
+      aromas.push({ g: makeAroma(aromaLayer, x, y, sc), x, y });
+    });
+  }
   gsap.set([P, W], { opacity: 0 });
 
   const tl = pinTimeline(S, 5600);   // 切り替えをゆっくりにした分、スクロール量を増やす
@@ -286,10 +332,13 @@ function initExplain2() {
         .to(f, { x: C + 20 + rand() * 70, y: 384, rotation: "+=120", scale: .5, duration: .35, ease: "power1.in" }, `${t}+=${at + .45}`)
         .to(f, { opacity: 0, duration: .08 }, `${t}+=${at + .75}`);
     });
-    puffs.slice(s * 10, s * 10 + 10).forEach((c, j) => {
-      const at = `${t}+=${.1 + j * .06}`, x0 = C + (rand() - .5) * 700;
-      tl.fromTo(c, { x: x0, y: 300 }, { x: x0 + (rand() - .5) * 160, y: 40 + rand() * 120, duration: 2.4, ease: "power1.out", immediateRender: false }, at)
-        .to(c, { keyframes: [{ opacity: .5, duration: .4 }, { opacity: .5, duration: 1.2 }, { opacity: 0, duration: .8 }], ease: "none" }, at);
+    // 香り：根元から伸びるように少しだけ立ち、すぐ薄く消える（字幕にかからないよう、上まで漂わせない）
+    aromas.slice(s * 3, s * 3 + 3).forEach(({ g, x, y }, j) => {
+      const at = `${t}+=${.15 + j * .1}`;
+      tl.fromTo(g, { opacity: 0, y: 0, scale: .5, svgOrigin: `${x} ${y}` },
+                   { opacity: .75, scale: 1, duration: .35, ease: "power2.out", immediateRender: false }, at)
+        .to(g, { y: -8, duration: .9, ease: "power1.out" }, at)
+        .to(g, { opacity: 0, duration: .4, ease: "power1.in" }, `${t}+=${.6 + j * .1}`);
     });
   }
   // 削り終わり：引き出しが手前に開いて、たまった削り節が見える
@@ -299,7 +348,7 @@ function initExplain2() {
 }
 
 /* =========================================================
-   C 締め：答え → 最後のひと手間
+   C 締め：答え → もう一歩だけ
    ========================================================= */
 function initEnding() {
   const tl = pinTimeline("#ending", 1600);
