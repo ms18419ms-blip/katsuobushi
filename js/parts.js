@@ -148,10 +148,8 @@ function makeFiberTexture() {
 
 /* ---- 香り：根元がとがり、上でもくもくふくらむ吹き出しの形（2026/12/6 ラフをもとに決定） ----
    根元(0,0)。下は左へふくらみ、くびれて、上は右へ傾く。左右のふちのふくらみは互い違い。
-   色は css の --art-aroma。Illustrator で直すための書き出し：design/illust/05_kaori.svg（根元が (100,290)）
-   ※ AROMA_D（入り抜きの線）は線の案を比べたときのもの。いまは AROMA_FILL_D（塗り）を使う */
-let AROMA_FILL_D = "";
-const AROMA_D = (() => {
+   色は css の --art-aroma。Illustrator で直すための書き出し：design/illust/05_kaori.svg（根元が (100,290)） */
+const AROMA_FILL_D = (() => {
   const H = 270, W = 54, N = 140;
   const prof = t => Math.pow(t, 1.1) * Math.pow(1 - t, .4) * (1 - .25 * Math.exp(-Math.pow((t - .45) / .13, 2)));
   let pk = 0; for (let i = 0; i <= 200; i++) pk = Math.max(pk, prof(i / 200));
@@ -167,17 +165,7 @@ const AROMA_D = (() => {
     Lf.push([x - nx * wl, y - ny * wl]); Rt.push([x + nx * wr, y + ny * wr]);
   }
   const loop = Lf.concat(Rt.reverse().slice(1));          // 根元 → 左 → てっぺん → 右 → 根元
-  AROMA_FILL_D = "M" + loop.map(p => p.map(v => v.toFixed(1)).join(",")).join(" L") + "Z";   // 塗りで使うときの形
-  const A = [], B = [], m = loop.length;
-  for (let i = 0; i < m; i++) {
-    const u = i / (m - 1);
-    const w = 7 * (.25 + .75 * Math.pow(Math.sin(Math.PI * u), .6)) * (1 + .25 * Math.sin(u * Math.PI * 6));
-    const a = loop[Math.max(0, i - 1)], b = loop[Math.min(m - 1, i + 1)];
-    const ddx = b[0] - a[0], ddy = b[1] - a[1], k = Math.hypot(ddx, ddy) || 1;
-    A.push([loop[i][0] - ddy / k * w / 2, loop[i][1] + ddx / k * w / 2]);
-    B.push([loop[i][0] + ddy / k * w / 2, loop[i][1] - ddx / k * w / 2]);
-  }
-  return "M" + A.concat(B.reverse()).map(p => p.map(v => v.toFixed(1)).join(",")).join(" L") + "Z";
+  return "M" + loop.map(p => p.map(v => v.toFixed(1)).join(",")).join(" L") + "Z";
 })();
 /* 根元を (x,y) に置く。戻り値の g を GSAP で動かす（立ちのぼる・消える） */
 function makeAroma(parent, x, y, s) {

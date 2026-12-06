@@ -1,6 +1,6 @@
 /* =========================================================
    かつお節のWebページ：スタイル
-   テーマは2つ。body[data-theme="washi"]（初期）と body[data-theme="dark"]
+   背景は和紙（色は下の body の変数にまとめてある）
    ========================================================= */
 
 :root {
@@ -11,8 +11,8 @@
   --gold-face: linear-gradient(135deg, #B8924A 0%, #D9BE7A 50%, #A27A35 100%);
 }
 
-/* ---------- 和紙テーマ（初期） ---------- */
-body[data-theme="washi"] {
+/* ---------- 色（和紙） ---------- */
+body {
   --color-bg: #EFE8DA;      /* 生成りの和紙 */
   --color-ink: #2A2420;     /* 墨 */
   --color-sub: #6E6458;     /* 補助 */
@@ -40,29 +40,6 @@ body[data-theme="washi"] {
   --art-near2-op: .45;      /* その1段奥（少しぼかした削り節） */
 }
 
-/* ---------- 黒テーマ（比較用。明度差を上げて残す） ---------- */
-body[data-theme="dark"] {
-  --color-bg: #1E1A16;
-  --color-ink: #EDE6D8;
-  --color-sub: #9A8F80;
-  --color-line: #463E35;
-  --color-accent: #C9A45C;  /* 金 */
-  --color-gold: #C9A45C;
-
-  --title-fill: var(--color-ink);
-  --paper: none;
-  --spot: radial-gradient(ellipse 60% 55% at 50% 46%, rgba(255, 228, 184, .09), rgba(255, 228, 184, 0) 72%);
-
-  --art-shadow: #000;
-  --art-shadow-op: .45;
-  --art-bag: #C9BA9C;
-  --art-bag-window: #E2D6BE;
-  --art-drop: #9DB6C2;
-  --art-aroma: #EDE6D8;
-  --art-near-op: .45;
-  --art-near2-op: .65;
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 p, h1, h2 { margin: 0; }
@@ -88,6 +65,13 @@ em { font-style: normal; color: var(--color-accent); }
 }
 /* マーク：asset/svg/logo.svg（Illustrator のファイルそのまま。色もファイルのとおり） */
 .logo__mark { display: block; width: 34px; height: 34px; }
+/* 出典のときだけ、ロゴの後ろの帯を背景色でふさぐ（下を流れる文字と重ならないように） */
+.logo::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 76px; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--color-bg) 65%, rgba(239, 232, 218, 0));
+  opacity: 0; transition: opacity .4s;
+}
+.logo--solid::before { opacity: 1; }
 .logo__text {
   position: relative; overflow: hidden; height: 1.6em;
   font-size: 13px; letter-spacing: .1em; color: var(--color-sub);
@@ -168,19 +152,20 @@ em { font-style: normal; color: var(--color-accent); }
   font-family: var(--font-mincho); font-weight: 400;
   font-size: clamp(22px, 3.2vw, 46px); line-height: 1.6; letter-spacing: .06em;
 }
-.q__text span { display: block; opacity: 0; }
+.q__text > span { display: block; opacity: 0; }
 
 /* ---------- 章の区切り ---------- */
 .chapter {
   position: relative;
   height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
 }
-.chapter__num { font-size: 13px; letter-spacing: .4em; color: var(--color-accent); }
 .chapter__title { font-family: var(--font-mincho); font-weight: 400; font-size: clamp(26px, 3.4vw, 46px); letter-spacing: .1em; }
 /* 明朝の見出し・字幕：句読点（、。）や かっこ の前後の空きを詰める（palt）。字間は letter-spacing でそろえる */
 .chapter__title, .caption, .q__text, .ending__line, .fv__cap { font-feature-settings: "palt"; }
-/* Zen Old Mincho は palt が効かないので、章タイトルの「、」は右半分の空きを手で詰める */
-.chapter__title .punc { margin-right: -.3em; }
+/* Zen Old Mincho は palt が効かないので、句読点（js の tightenPunct で包む）を少し小さくして右の空きを詰める */
+.punc { font-size: .8em; margin-right: -.4em; }
+/* 詰めた分で幅の計算がずれて「か。」だけ折り返すことがあるので、1行の文は折り返さない */
+.ending__line, .q__text > span { white-space: nowrap; }
 
 /* ---------- C 締め ---------- */
 #ending { display: flex; align-items: center; justify-content: center; }
@@ -197,7 +182,6 @@ em { font-style: normal; color: var(--color-accent); }
 .src__name { font-weight: 500; }
 .src__meta, .src__use { color: var(--color-sub); font-size: 13px; }
 .src__url { color: var(--color-accent); font-size: 12px; word-break: break-all; }
-.sources__note { margin-top: 36px; font-size: 12px; color: var(--color-sub); }
 
 /* ---------- スマホ ---------- */
 @media (max-width: 700px) {

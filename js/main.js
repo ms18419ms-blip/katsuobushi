@@ -5,18 +5,6 @@
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* ---------- テーマ切り替え ----------
-   和紙に決定（2026/12/3）。比べるために、キーボードの D で暗い背景に切り替えられるようにだけ残す */
-function initTheme() {
-  window.addEventListener("keydown", (e) => {
-    if (e.key !== "d" && e.key !== "D") return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target instanceof Element && e.target.closest("input, textarea")) return;
-    document.body.dataset.theme = document.body.dataset.theme === "dark" ? "washi" : "dark";
-  });
-}
-initTheme();
-
 /* 場面を画面に固定し、スクロール量と連動させるタイムライン（GSAP ①） */
 function pinTimeline(selector, length) {
   return gsap.timeline({
@@ -126,7 +114,7 @@ function initQuestion() {
     .to(R.outer, { x: 40, rotation: 20, duration: .75, ease: "power2.out" }, 1)
     .to(burst, { opacity: 0, duration: .3 }, 1.35)
     // 問い
-    .to("#question .q__text span", { opacity: 1, duration: .4, stagger: .4 }, 1.6)
+    .to("#question .q__text > span", { opacity: 1, duration: .4, stagger: .4 }, 1.6)
     .to({}, { duration: .8 });
 }
 
@@ -356,7 +344,40 @@ function initEnding() {
     .to({}, { duration: .8 });
 }
 
+/* ---------- 明朝の句読点を詰める ----------
+   Zen Old Mincho は palt が効かず、「、」「。」が全角の箱のまま空いて大きく見える。
+   見出し・字幕の句読点を <span class="punc"> で包み、CSS で少し小さくして右の空きを詰める */
+function tightenPunct() {
+  document.querySelectorAll(".chapter__title, .caption, .q__text, .ending__line, .fv__cap").forEach(root => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    // 明朝の文字だけ（Noto Sans JP の小さい字幕は、もともと詰まっているので触らない）
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      if (/[、。]/.test(n.nodeValue) && /Mincho/.test(getComputedStyle(n.parentElement).fontFamily)) nodes.push(n);
+    }
+    nodes.forEach(n => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/([、。])/).forEach(s => {
+        if (!s) return;
+        if (s === "、" || s === "。") { const p = document.createElement("span"); p.className = "punc"; p.textContent = s; frag.appendChild(p); }
+        else frag.appendChild(document.createTextNode(s));
+      });
+      n.replaceWith(frag);
+    });
+  });
+  // 大きい明朝の一言は、行の終わりの「。」を外す（余韻を残す。2026/12/6 決定）。文の途中の「。」は残す
+  document.querySelectorAll(".punc").forEach(p => {
+    if (p.textContent !== "。") return;
+    const block = p.closest("p, h2 > span, h2");
+    const r = document.createRange();
+    r.setStartAfter(p); r.setEnd(block, block.childNodes.length);
+    if (!r.toString().trim()) p.remove();
+  });
+}
+
 /* ---------- 実行 ---------- */
+tightenPunct();
 initFv();
 initQuestion();
 initExplain1();
@@ -371,6 +392,8 @@ function initLogoLabel() {
   const change = (text) => {
     if (text === current) return;
     current = text;
+    // 出典は文字が下を流れてロゴと重なるので、ロゴの後ろを背景色でふさぐ
+    document.querySelector(".logo").classList.toggle("logo--solid", text === "出典");
     gsap.killTweensOf(label);
     gsap.timeline()
       .to(label, { y: "-100%", opacity: 0, duration: .25, ease: "power2.in" })
