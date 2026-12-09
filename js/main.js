@@ -36,8 +36,8 @@ function initFv() {
     { n: .22, size: [.28, .4],   blur: 1.2, op: .5,  sway: .5 },   // いちばん奥
     { n: .24, size: [.45, .62],  blur: .5,  op: .78, sway: .75 },
     { n: .32, size: [.7, 1],     blur: 0,   op: 1,   sway: 1 },
-    { n: .14, size: [1.3, 1.65], blur: 0,   op: 1,   sway: 1.4 },
-    { n: .08, size: [2, 2.6],    blur: 0,   op: 1,   sway: 1.8 },  // いちばん手前
+    { n: .08, size: [1.3, 1.65], blur: 0,   op: 1,   sway: 1.4 },
+    { n: .05, size: [2, 2.6],    blur: 0,   op: 1,   sway: 1.8 },  // いちばん手前（数を絞って、重ならないように）
   ];
   const defs = el("defs", {}, svg);
   DEPTH.forEach((d, k) => {
@@ -50,17 +50,33 @@ function initFv() {
   gsap.set(block.outer, { opacity: 0, scale: .6, svgOrigin: `${CX} ${CY}` });
 
   const flakes = [], total = narrow ? 44 : 80;
+  const bigPlaced = [];   // 手前の大きい削り節（重ならないよう、たがいに離して置く）
   let idx = 0;
   DEPTH.forEach((d, k) => {
     const count = Math.round(total * d.n);
     for (let c = 0; c < count; c++, idx++) {
       const attrs = {};
       if (d.blur) attrs.filter = `url(#fv-blur${k})`;
-      if (d.cls) attrs.class = d.cls; else if (d.op < 1) attrs.opacity = d.op;
+      if (d.op < 1) attrs.opacity = d.op;
       const move = el("g", attrs, svg);        // スクロールで動かす
       const float = el("g", {}, move);         // ふわふわ漂う
-      makeFlake(float, 0, 0, rand() * 360, d.size[0] + rand() * (d.size[1] - d.size[0]), idx);
-      const x = X0 + rand() * (X1 - X0), y = 80 + rand() * 690;
+      const big = d.size[0] >= 1.3;
+      // スマホは置ける幅がせまいので、手前の大きい削り節だけ少し小さくする
+      const size = (d.size[0] + rand() * (d.size[1] - d.size[0])) * (narrow && big ? .6 : 1);
+      makeFlake(float, 0, 0, rand() * 360, size, idx);
+      let x = X0 + rand() * (X1 - X0), y = 80 + rand() * 690;
+      if (big) {
+        // 大きい削り節どうしは、大きさに合わせた距離だけ離す（入らなければ、いちばん離れた候補）
+        let best = [x, y], bestGap = -1;
+        for (let tries = 0; tries < 300; tries++) {
+          const gap = Math.min(Infinity, ...bigPlaced.map(([px, py, ps]) => Math.hypot(px - x, py - y) - 48 * (ps + size)));
+          if (gap > bestGap) { bestGap = gap; best = [x, y]; }
+          if (gap >= 0) break;
+          x = X0 + rand() * (X1 - X0); y = 80 + rand() * 690;
+        }
+        [x, y] = best;
+        bigPlaced.push([x, y, size]);
+      }
       gsap.set(move, { x, y });
       gsap.to(float, { y: "+=" + (8 + rand() * 14) * d.sway, rotation: (rand() - .5) * 30, duration: (2 + rand() * 2) / Math.sqrt(d.sway), repeat: -1, yoyo: true, ease: "sine.inOut", delay: rand() * 2 });
       flakes.push(move);
@@ -68,7 +84,6 @@ function initFv() {
   });
 
   const tl = pinTimeline("#fv", 1800);
-  tl.to("#fv .scroll-hint", { opacity: 0, duration: .2 }, 0);
   flakes.forEach((f, i) => {
     tl.to(f, { x: CX - (narrow ? 160 : 270) + rand() * (narrow ? 320 : 540), y: CY - 30 + rand() * 60, scale: .4, duration: 1.4, ease: "power2.in" }, i * .01)
       .to(f, { opacity: 0, duration: .3 }, 1.2 + i * .01);
