@@ -29,14 +29,15 @@ function initFv() {
     svg.setAttribute("viewBox", "170 0 700 800");
     svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
   }
-  // 奥行きは5段階（2026/12/9 に大きさの順を逆にした）：奥ほど大きく・強くぼけて・薄く・ゆっくり。
-  // 手前ほど小さく・くっきり・よく揺れる（奥 → 手前の順に描くので、重なりも奥行きどおりになる）
+  // 奥行きは5段階（2026/12/9 決定）：奥行きは「大きさ」で見せる。
+  // 奥ほど小さく・薄く・少しぼけて・ゆっくり。手前ほど大きく・くっきり・よく揺れる（手前はぼかさない）
+  // （奥 → 手前の順に描くので、重なりも奥行きどおりになる）
   const DEPTH = [
-    { n: .08, size: [2, 2.6],    blur: 4.5, cls: "art-near",  sway: .5 },   // いちばん奥
-    { n: .14, size: [1.3, 1.65], blur: 2.2, cls: "art-near2", sway: .75 },
-    { n: .32, size: [.7, 1],     blur: 0,   op: 1, sway: 1 },
-    { n: .24, size: [.45, .62],  blur: 0,   op: 1, sway: 1.3 },
-    { n: .22, size: [.28, .4],   blur: 0,   op: 1, sway: 1.6 },   // いちばん手前
+    { n: .22, size: [.28, .4],   blur: 1.2, op: .5,  sway: .5 },   // いちばん奥
+    { n: .24, size: [.45, .62],  blur: .5,  op: .78, sway: .75 },
+    { n: .32, size: [.7, 1],     blur: 0,   op: 1,   sway: 1 },
+    { n: .14, size: [1.3, 1.65], blur: 0,   op: 1,   sway: 1.4 },
+    { n: .08, size: [2, 2.6],    blur: 0,   op: 1,   sway: 1.8 },  // いちばん手前
   ];
   const defs = el("defs", {}, svg);
   DEPTH.forEach((d, k) => {
@@ -281,8 +282,9 @@ function initExplain2() {
   B.molds.forEach(m => m.setAttribute("opacity", 1));
   W.appendChild(plane.blade);   // 刃は台の上にはみ出しているので、塊より手前に描く
 
-  // 何度も削る（手間）。パックは少しのスクロールで開くが、丸ごとは長くスクロールしないと削り終わらない
-  const STROKES = 12;
+  // 手間：パックは少しのスクロールで開くが、丸ごとは動きにくい（たくさんスクロールしても少ししか進まない）
+  // 削るのは4回。1回の押し出しに PUSH（約1300px）かかり、はじめほど重い
+  const STROKES = 4, PUSH = 3.2, BACK = .9;
   const flakeLayer = el("g", {}, svg), flakes = [];
   for (let i = 0; i < STROKES * 5; i++) {
     const f = makeFlake(flakeLayer, 0, 0, rand() * 360, .75 + rand() * .25, i);
@@ -324,27 +326,27 @@ function initExplain2() {
     .to({}, { duration: .8 })
     .to(cap(S, "whole"), { opacity: 0, duration: .4 });
 
-  // 何度も削る：塊が前後に動くたびに、削り節がこぼれ、香りが立つ
+  // 削る：塊がじわじわ押し出される（動きにくい）。押すあいだに削り節がこぼれ、香りが立つ。戻すのは軽い
   for (let s = 0; s < STROKES; s++) {
     const t = `k${s}`;
     tl.addLabel(t, "+=.2");
-    tl.to(B.outer, { x: -160, duration: .6, ease: "power1.inOut" }, t)
-      .to(B.outer, { x: 0, duration: .6, ease: "power1.inOut" }, `${t}+=.65`);
-    // 削り節：刃の口から丸まって立ち上がり、刃のすき間から下の引き出しへ落ちていく
+    tl.to(B.outer, { x: -160, duration: PUSH, ease: "power2.in" }, t)   // はじめは重く、ほとんど動かない
+      .to(B.outer, { x: 0, duration: BACK, ease: "power1.inOut" }, `${t}+=${PUSH + .05}`);
+    // 削り節：刃の口から丸まって立ち上がり、刃のすき間から下の引き出しへ落ちていく（押しの後半に出る）
     flakes.slice(s * 5, s * 5 + 5).forEach((f, j) => {
-      const at = .15 + j * .08;
+      const at = PUSH * .45 + j * PUSH * .1;
       tl.to(f, { opacity: 1, duration: .1 }, `${t}+=${at}`)
-        .to(f, { x: C + 40 + (j - 2) * 34, y: 300 - rand() * 60, rotation: "+=160", duration: .4, ease: "power1.out" }, `${t}+=${at + .05}`)
-        .to(f, { x: C + 20 + rand() * 70, y: 384, rotation: "+=120", scale: .5, duration: .35, ease: "power1.in" }, `${t}+=${at + .45}`)
-        .to(f, { opacity: 0, duration: .08 }, `${t}+=${at + .75}`);
+        .to(f, { x: C + 40 + (j - 2) * 34, y: 300 - rand() * 60, rotation: "+=160", duration: .6, ease: "power1.out" }, `${t}+=${at + .05}`)
+        .to(f, { x: C + 20 + rand() * 70, y: 384, rotation: "+=120", scale: .5, duration: .5, ease: "power1.in" }, `${t}+=${at + .65}`)
+        .to(f, { opacity: 0, duration: .1 }, `${t}+=${at + 1.1}`);
     });
     // 香り：根元から伸びるように少しだけ立ち、すぐ薄く消える（字幕にかからないよう、上まで漂わせない）
     aromas.slice(s * 3, s * 3 + 3).forEach(({ g, x, y }, j) => {
-      const at = `${t}+=${.15 + j * .1}`;
+      const at = `${t}+=${PUSH * .5 + j * .2}`;
       tl.fromTo(g, { opacity: 0, y: 0, scale: .5, svgOrigin: `${x} ${y}` },
-                   { opacity: .75, scale: 1, duration: .35, ease: "power2.out", immediateRender: false }, at)
-        .to(g, { y: -8, duration: .9, ease: "power1.out" }, at)
-        .to(g, { opacity: 0, duration: .4, ease: "power1.in" }, `${t}+=${.6 + j * .1}`);
+                   { opacity: .75, scale: 1, duration: .5, ease: "power2.out", immediateRender: false }, at)
+        .to(g, { y: -8, duration: 1.3, ease: "power1.out" }, at)
+        .to(g, { opacity: 0, duration: .5, ease: "power1.in" }, `${t}+=${PUSH * .5 + 1 + j * .2}`);
     });
   }
   // 削り終わり：引き出しが手前に開いて、たまった削り節が見える

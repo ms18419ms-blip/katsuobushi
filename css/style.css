@@ -36,8 +36,6 @@ body {
   --art-bag-window: #E9DFCB;
   --art-drop: #5F8AA3;      /* 水のしずく */
   --art-aroma: #D3C3A5;     /* 香り：薄いベージュの塗り。薄さは js 側の opacity で出す */
-  --art-near-op: .22;       /* ファーストビュー手前のぼかした削り節（和紙ではシミに見えないよう薄く） */
-  --art-near2-op: .45;      /* その1段奥（少しぼかした削り節） */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -118,8 +116,6 @@ em { font-style: normal; color: var(--color-accent); }
 .art-bag { fill: var(--art-bag); }
 .art-bag-window { fill: var(--art-bag-window); }
 .art-drop { fill: var(--art-drop); }
-.art-near { opacity: var(--art-near-op); }
-.art-near2 { opacity: var(--art-near2-op); }
 .art-aroma { fill: var(--art-aroma); }
 .art-gold { stroke: var(--color-gold); }
 
