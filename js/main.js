@@ -29,14 +29,14 @@ function initFv() {
     svg.setAttribute("viewBox", "170 0 700 800");
     svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
   }
-  // 奥行きは5段階：奥ほど小さく・薄く・少しぼけて・ゆっくり。手前ほど大きく・強くぼけて・大きく揺れる
-  // （奥 → 手前の順に描くので、重なりも奥行きどおりになる）
+  // 奥行きは5段階（2026/12/9 に大きさの順を逆にした）：奥ほど大きく・強くぼけて・薄く・ゆっくり。
+  // 手前ほど小さく・くっきり・よく揺れる（奥 → 手前の順に描くので、重なりも奥行きどおりになる）
   const DEPTH = [
-    { n: .22, size: [.28, .4],  blur: 1.2, op: .5,  sway: .5 },   // いちばん奥
-    { n: .24, size: [.45, .62], blur: .5,  op: .78, sway: .75 },
-    { n: .32, size: [.7, 1],    blur: 0,   op: 1,   sway: 1 },     // ピントが合っている面
-    { n: .14, size: [1.3, 1.65], blur: 2.2, cls: "art-near2", sway: 1.4 },
-    { n: .08, size: [2, 2.6],   blur: 4.5, cls: "art-near",  sway: 1.8 },  // いちばん手前
+    { n: .08, size: [2, 2.6],    blur: 4.5, cls: "art-near",  sway: .5 },   // いちばん奥
+    { n: .14, size: [1.3, 1.65], blur: 2.2, cls: "art-near2", sway: .75 },
+    { n: .32, size: [.7, 1],     blur: 0,   op: 1, sway: 1 },
+    { n: .24, size: [.45, .62],  blur: 0,   op: 1, sway: 1.3 },
+    { n: .22, size: [.28, .4],   blur: 0,   op: 1, sway: 1.6 },   // いちばん手前
   ];
   const defs = el("defs", {}, svg);
   DEPTH.forEach((d, k) => {
@@ -266,15 +266,25 @@ function initExplain2() {
   const P = el("g", {}, svg);
   const pack = makeBag(P, C, 305, 460, 330);   // 口の帯まで design/illust/03_fukuro.svg のまま
   packFlakes(pack, 10, 7, .78);   // 袋の窓いっぱいに詰める（文字にはかからない）
+  // 開けると、口から削り節が出てくる（少しのスクロールで、すぐ使える）
+  const BAG_TOP = 305 - 330 / 2, packOut = [];
+  for (let i = 0; i < 16; i++) {
+    const f = makeFlake(P, 0, 0, rand() * 360, .55 + rand() * .2, i);
+    gsap.set(f, { x: C + (rand() - .5) * 300, y: BAG_TOP + 14, opacity: 0 });
+    packOut.push(f);
+  }
 
   // 丸ごと（大きく）：本枯節 ＋ 削り器
   const W = el("g", {}, svg);
   const plane = makePlane(W, C);
   const B = makeBlock(W, C, 286, 1.35, 6, true);   // 塊の下の縁が、台の上（y=372）にちょうど乗る高さ
   B.molds.forEach(m => m.setAttribute("opacity", 1));
+  W.appendChild(plane.blade);   // 刃は台の上にはみ出しているので、塊より手前に描く
 
+  // 何度も削る（手間）。パックは少しのスクロールで開くが、丸ごとは長くスクロールしないと削り終わらない
+  const STROKES = 12;
   const flakeLayer = el("g", {}, svg), flakes = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < STROKES * 5; i++) {
     const f = makeFlake(flakeLayer, 0, 0, rand() * 360, .75 + rand() * .25, i);
     gsap.set(f, { x: C + 40, y: 378, opacity: 0 });
     flakes.push(f);
@@ -283,7 +293,7 @@ function initExplain2() {
   // 根元は塊の上面のカーブに合わせる。字幕にかからない大きさ
   const AROMA_AT = [[-90, 216, .21], [0, 210, .28], [90, 216, .19]];
   const aromaLayer = el("g", {}, svg), aromas = [];
-  for (let s = 0; s < 4; s++) {
+  for (let s = 0; s < STROKES; s++) {
     AROMA_AT.forEach(([dx, y, sc]) => {
       const x = C + dx + (rand() - .5) * 24;
       aromas.push({ g: makeAroma(aromaLayer, x, y, sc), x, y });
@@ -291,13 +301,21 @@ function initExplain2() {
   }
   gsap.set([P, W], { opacity: 0 });
 
-  const tl = pinTimeline(S, 5600);   // 切り替えをゆっくりにした分、スクロール量を増やす
+  // スクロール量：1 の長さ ≒ 400px。パックを開くのは約1（400px）、丸ごとを削るのは約17（7000px）
+  const tl = pinTimeline(S, 10000);
   const pk = cap(S, "pack");
-  // パック
+  // パック：出てきて、すぐ開く。帯がはがれて、口から削り節が出てくる
   tl.fromTo(P, { opacity: 0, y: 40 }, { opacity: 1, y: 0 })
     .set(pk, { opacity: 1 })
-    .from(pk.querySelectorAll("p"), { opacity: 0, y: 10, duration: .5, stagger: .5 })
-    .to({}, { duration: 1 })
+    .from(pk.querySelectorAll("p"), { opacity: 0, y: 10, duration: .5 })
+    .addLabel("open", "+=.1")
+    .to(pack.band, { y: -70, x: 90, rotation: 14, svgOrigin: `${C + 230} ${BAG_TOP}`, opacity: 0, duration: .4, ease: "power2.in" }, "open");
+  packOut.forEach((f, j) => {
+    const a = (j / (packOut.length - 1) - .5) * 1.9;   // 口から扇のように広がる
+    tl.to(f, { opacity: 1, duration: .08 }, `open+=${.25 + j * .02}`)
+      .to(f, { x: C + Math.sin(a) * (170 + rand() * 90), y: BAG_TOP - 18 - Math.cos(a) * (18 + rand() * 32), rotation: "+=" + (120 + rand() * 120), duration: .55, ease: "power2.out" }, `open+=${.25 + j * .02}`);
+  });
+  tl.to({}, { duration: .8 })
     // 切り替え：パックが左へはけて、丸ごとが右から入る
     // 切り替えはゆっくり（スクロールを多めに使う）。パックが出きる前から丸ごとが入りはじめる
     .to([P, pk], { opacity: 0, x: -260, duration: 1.6, ease: "power1.inOut" })
@@ -306,8 +324,8 @@ function initExplain2() {
     .to({}, { duration: .8 })
     .to(cap(S, "whole"), { opacity: 0, duration: .4 });
 
-  // 4回削る：塊が前後に動くたびに、削り節がこぼれ、香りが立つ
-  for (let s = 0; s < 4; s++) {
+  // 何度も削る：塊が前後に動くたびに、削り節がこぼれ、香りが立つ
+  for (let s = 0; s < STROKES; s++) {
     const t = `k${s}`;
     tl.addLabel(t, "+=.2");
     tl.to(B.outer, { x: -160, duration: .6, ease: "power1.inOut" }, t)

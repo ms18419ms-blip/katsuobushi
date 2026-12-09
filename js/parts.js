@@ -388,8 +388,9 @@ const ILLUST = {
     <path class="st7" d="M60,56c230-4,500,6,760-2"/>
   </g>
   <g id="_刃の口" data-name="刃の口">
-    <rect class="st6" x="418" y="37" width="134" height="7"/>
-    <rect class="st3" x="420" y="41" width="130" height="3"/>
+    <rect class="st6" x="416" y="30" width="138" height="7"/>
+    <path class="st3" d="M422,32 L548,32 L548,25 L430,21 Z"/>
+    <path class="st6" d="M430,21 L548,25" stroke="#2a1c10" stroke-width="1" fill="none"/>
   </g>
   <g id="_引き出しの中" data-name="引き出しの中">
     <rect class="st9" x="68" y="182" width="744" height="76"/>
@@ -482,8 +483,9 @@ function makePlane(parent, C) {
   // 台・箱・木目（ざらつきをかける）
   const m = el("g", { filter: "url(#f-matte)", transform: T }, kz);
   ["台", "箱", "木目"].forEach(n => m.appendChild(L[n]));
-  // 刃の口
-  el("g", { transform: T }, kz).appendChild(L["刃の口"]);
+  // 刃の口：台の上にはみ出している。塊より手前に描けるよう kz.blade で返す
+  kz.blade = el("g", { transform: T }, kz);
+  kz.blade.appendChild(L["刃の口"]);
   // 引き出しの中（前の板を引き出すと見える）：暗い箱の中に、たまった削り節
   const R = rectOf(L["引き出しの中"]), rx = C - 440 + R.x, ry = 340 + R.y;
   const clipId = "clip-drawer-" + C;
